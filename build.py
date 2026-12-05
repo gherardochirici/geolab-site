@@ -244,38 +244,77 @@ def ordinal(n):
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
 
-def citation_box(meta):
-    """Citazioni per anno (grafico a barre in SVG) e percentile, da OpenAlex (.private/citations.json); vuoto se mancano."""
+def citation_series(meta):
+    """Dati bibliometrici di un articolo (OpenAlex, .private/citations.json): voce, anni, valori, anno corrente; None se mancano."""
     entry = CITATIONS.get(meta.get("doi", "").lower())
     if not entry or not entry.get("by_year"):
-        return ""
+        return None
     by_year = {int(y): n for y, n in entry["by_year"].items()}
     this_year = int(CITATIONS.get("_updated", "0000")[:4]) or max(by_year)
     first = int(meta.get("pub_year") or min(by_year))
     years = list(range(min(first, min(by_year)), max(this_year, max(by_year)) + 1))
-    values = [by_year.get(y, 0) for y in years]
-    top = max(values) or 1
-    w, h, pad_l, pad_b, pad_t = 560, 190, 8, 28, 22
-    slot = (w - 2 * pad_l) / len(years)
-    bar = min(44.0, slot * 0.7)
-    bars = ""
-    for i, (y, v) in enumerate(zip(years, values)):
-        bh = (h - pad_b - pad_t) * v / top
-        x = pad_l + i * slot + (slot - bar) / 2
-        partial = " partial" if y == this_year else ""
-        bars += (f'<rect class="bar{partial}" x="{x:.1f}" y="{h - pad_b - bh:.1f}" width="{bar:.1f}" height="{max(bh, 0.5):.1f}" rx="2"/>'
-                 f'<text class="val" x="{x + bar / 2:.1f}" y="{h - pad_b - bh - 5:.1f}" text-anchor="middle">{v}</text>'
-                 f'<text class="yr" x="{x + bar / 2:.1f}" y="{h - 9}" text-anchor="middle">{y}</text>')
-    summary = "; ".join(f"{y}: {v}" for y, v in zip(years, values))
-    chart = (f'<svg class="cite-chart" viewBox="0 0 {w} {h}" role="img" aria-label="Citations per year. {summary}">{bars}</svg>')
+    return entry, years, [by_year.get(y, 0) for y in years], this_year
+
+
+def citation_facts(entry):
     facts = []
     if isinstance(entry.get("percentile"), (int, float)):
         facts.append(f"{ordinal(int(entry['percentile'] * 100))} percentile for citations among papers of the same field and year")
     if isinstance(entry.get("fwci"), (int, float)):
         facts.append(f"field-weighted citation impact {entry['fwci']:g} (1.0 is the world average)")
-    note = (f'<p class="cite-note">{html.escape("; ".join(facts))}. ' if facts else '<p class="cite-note">') +         f'Source: OpenAlex, updated {html.escape(CITATIONS.get("_updated", ""))}. {this_year} is a partial year.</p>'
+    return facts
+
+
+def citation_svg(years, values, this_year, compact=False):
+    """Grafico a barre delle citazioni per anno, in SVG incorporato: completo (con valori e anni) o compatto (miniatura)."""
+    top = max(values) or 1
+    w, h, pad_l, pad_b, pad_t = (16 * len(years) + 4, 44, 2, 2, 2) if compact else (560, 190, 8, 28, 22)
+    slot = (w - 2 * pad_l) / len(years)
+    bar = min(10.0 if compact else 44.0, slot * 0.7)
+    bars = ""
+    for i, (y, v) in enumerate(zip(years, values)):
+        bh = (h - pad_b - pad_t) * v / top
+        x = pad_l + i * slot + (slot - bar) / 2
+        partial = " partial" if y == this_year else ""
+        bars += f'<rect class="bar{partial}" x="{x:.1f}" y="{h - pad_b - bh:.1f}" width="{bar:.1f}" height="{max(bh, 0.5):.1f}" rx="{1 if compact else 2}">'
+        bars += f"<title>{y}: {v}</title></rect>" if compact else "</rect>"
+        if not compact:
+            bars += (f'<text class="val" x="{x + bar / 2:.1f}" y="{h - pad_b - bh - 5:.1f}" text-anchor="middle">{v}</text>'
+                     f'<text class="yr" x="{x + bar / 2:.1f}" y="{h - 9}" text-anchor="middle">{y}</text>')
+    summary = "; ".join(f"{y}: {v}" for y, v in zip(years, values))
+    size = f' width="{w}" height="{h}"' if compact else ""
+    return (f'<svg class="cite-chart{" mini" if compact else ""}" viewBox="0 0 {w} {h}"{size} role="img" '
+            f'aria-label="Citations per year. {summary}">{bars}</svg>')
+
+
+def citation_box(meta):
+    """Sezione «Citations» della pagina di un articolo: totale, grafico per anno, percentile e FWCI."""
+    series = citation_series(meta)
+    if not series:
+        return ""
+    entry, years, values, this_year = series
+    facts = citation_facts(entry)
+    note = (f'<p class="cite-note">{html.escape("; ".join(facts))}. ' if facts else '<p class="cite-note">') + (
+        f'Source: OpenAlex, updated {html.escape(CITATIONS.get("_updated", ""))}. {this_year} is a partial year.</p>')
     return (f'<section class="cite-box"><h2>Citations</h2><p class="cite-total">{entry["count"]} citations in total</p>'
-            f'{chart}{note}</section>')
+            f'{citation_svg(years, values, this_year)}{note}</section>')
+
+
+def citation_mini(meta):
+    """Riga bibliometrica dell'elenco delle pubblicazioni: miniatura del grafico, totale, percentile e FWCI."""
+    series = citation_series(meta)
+    if not series:
+        return ""
+    entry, years, values, this_year = series
+    short = []
+    if isinstance(entry.get("percentile"), (int, float)):
+        short.append(f"{ordinal(int(entry['percentile'] * 100))} percentile")
+    if isinstance(entry.get("fwci"), (int, float)):
+        short.append(f"FWCI {entry['fwci']:g}")
+    tip = html.escape("; ".join(citation_facts(entry)) + f". Source: OpenAlex, updated {CITATIONS.get('_updated', '')}.")
+    return (f'<span class="metrics" title="{tip}"><span class="metrics-chart">{citation_svg(years, values, this_year, compact=True)}</span>'
+            f'<span class="metrics-text"><strong>Cited by {entry["count"]}</strong>'
+            f'{"<span>" + " · ".join(short) + "</span>" if short else ""}</span></span>')
 
 
 NEW_PAPER = re.compile(r"^\s*new\s?paper\s*[:\-]?\s*", re.I)  # prefisso dei vecchi titoli degli articoli
@@ -295,10 +334,7 @@ def list_items(items, limit=None, thumbs=False):
         cite = ", ".join(x for x in (meta.get("journal", ""), meta.get("pub_year", "")) if x)
         doi = meta.get("doi", "")
         doi_link = f'<a class="doi" href="https://doi.org/{html.escape(doi)}">doi:{html.escape(doi)}</a>' if doi else ""
-        cited = CITATIONS.get(doi.lower(), {}).get("count") if doi else None
-        cited_text = (f'<span title="Citations according to OpenAlex, updated {html.escape(CITATIONS.get("_updated", ""))}">'
-                      f'Cited by {cited}</span>') if isinstance(cited, int) else ""
-        cite_line = " · ".join(x for x in (f"<em>{html.escape(cite)}</em>" if cite else "", doi_link, cited_text) if x)
+        cite_line = " · ".join(x for x in (f"<em>{html.escape(cite)}</em>" if cite else "", doi_link) if x)
         cite_line = f'<span class="cite">{cite_line}</span>' if cite_line else ""
         image = meta.get("thumb") or meta.get("image", "")  # thumb: prima pagina del PDF, ridotta
         if not (image and exists(image)):
@@ -306,7 +342,7 @@ def list_items(items, limit=None, thumbs=False):
         rows += (
             f'<li class="with-thumb"><a class="thumb" href="{url}" tabindex="-1" aria-hidden="true">'
             f'<img src="{image}" alt="" loading="lazy" decoding="async"></a>'
-            f'<div class="item-text"><a href="{url}">{html.escape(title)}</a>{authors}{cite_line}</div></li>'
+            f'<div class="item-text"><a href="{url}">{html.escape(title)}</a>{authors}{cite_line}{citation_mini(meta)}</div></li>'
         )
     return f'<ul class="list{" with-thumbs" if thumbs else ""}">{rows}</ul>'
 
