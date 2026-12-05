@@ -56,7 +56,7 @@ h2 { font: 700 15px/1.2 var(--sans); text-transform: uppercase; letter-spacing: 
 .list.with-thumbs li { flex-direction: row; align-items: center; gap: 16px; }
 .list.with-thumbs .item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .thumb { flex: 0 0 72px; width: 72px; height: 72px; border-radius: 4px; overflow: hidden; background: #fff; border: 1px solid var(--line); }
-.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .list li:last-child { border-bottom: 1px solid var(--line); }
 .muted { color: var(--muted); font-size: 14px; }
 

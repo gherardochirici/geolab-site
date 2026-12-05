@@ -240,7 +240,7 @@ def list_items(items, limit=None, thumbs=False):
         if not thumbs:
             rows += f"<li>{link}</li>"
             continue
-        image = meta.get("image", "")
+        image = meta.get("thumb") or meta.get("image", "")  # thumb: prima pagina del PDF, ridotta
         if not (image and exists(image)):
             image = "/img/icon-paper.svg"
         rows += (

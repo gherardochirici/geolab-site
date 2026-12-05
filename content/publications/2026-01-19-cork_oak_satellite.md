@@ -5,6 +5,7 @@ format: html
 source: wordpress
 categories: Publications
 image: /media/2025/10/2.png
+thumb: /img/papers/2026-01-19-cork_oak_satellite.jpg
 ---
 
 <p class="">📢 <strong>New Paper Published!</strong></p>
