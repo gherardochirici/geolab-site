@@ -253,9 +253,9 @@ IRIDE_INTRO = (
     "This map shows where and when the HEO scenes published on the ASI MarketPlace were acquired. Each dot is a scene: "
     "filter by satellite, cloud cover or period, replay the acquisitions over time, and zoom in to see the footprint of a scene."
 )
-# Sottopagine visibili della pagina LIVE (nome, indirizzo, frase). La pagina IRIDE è riservata e non sta qui.
+# Sottopagine visibili della pagina LIVE (nome, indirizzo, immagine in static/, frase). La pagina IRIDE è riservata e non sta qui.
 LIVE_SUBPAGES = [
-    ("DASHBOARD", "/live/dashboard/",
+    ("DASHBOARD", "/live/dashboard/", "/img/live/dashboard.svg",
      "Simulated activity of computing machines and studies at the geoLAB, shown as a live dashboard. The data are illustrative."),
 ]
 
@@ -350,9 +350,10 @@ def build():
     # La pagina IRIDE NON compare qui: vedi sotto (indirizzo riservato, non collegato da nessuna parte).
     live_meta, live_text = parse(CONTENT / "live.md")
     live_cards = "".join(
-        f'<a class="live-card" href="{href}"><span class="live-card-title">{html.escape(name)}</span>'
-        f'<span class="live-card-text">{html.escape(text)}</span></a>'
-        for name, href, text in LIVE_SUBPAGES
+        f'<a class="live-card" href="{href}"><span class="live-card-art"><img src="{image}" alt="" loading="lazy"></span>'
+        f'<span class="live-card-body"><span class="live-card-title">{html.escape(name)}</span>'
+        f'<span class="live-card-text">{html.escape(text)}</span></span></a>'
+        for name, href, image, text in LIVE_SUBPAGES
     )
     live_home = f"""
 <section class="live">
