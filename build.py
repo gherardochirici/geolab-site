@@ -407,10 +407,10 @@ def build():
             print("Attenzione: IRIDE_SLUG non valido (16-64 caratteri a-z0-9), pagina IRIDE non creata.")
         else:
             write(f"live/{iride_slug}/app/index.html", iride_src.read_text(encoding="utf-8"))
-            iride = live_frame(f"/live/{iride_slug}/app/", "IRIDE scene map", "Open the map on its own page", "IRIDE")
-            iride = iride.replace("__TITLE__", "IRIDE scene map").replace("__INTRO__", html.escape(IRIDE_INTRO)).replace('class="sub"', 'class="sub live-intro"', 1)
+            iride = live_frame(f"/live/{iride_slug}/app/", "IRIDE HEO", "Open the map on its own page", "IRIDE")
+            iride = iride.replace("__TITLE__", "IRIDE HEO").replace("__INTRO__", html.escape(IRIDE_INTRO)).replace('class="sub"', 'class="sub live-intro"', 1)
             write(f"live/{iride_slug}/index.html",
-                  wrap(f"IRIDE scene map | {SITE['name']}", iride, IRIDE_INTRO.split(". ")[0] + ".", f"/live/{iride_slug}/", noindex=True))
+                  wrap(f"IRIDE HEO | {SITE['name']}", iride, IRIDE_INTRO.split(". ")[0] + ".", f"/live/{iride_slug}/", noindex=True))
             print("Pagina IRIDE creata (indirizzo non stampato).")
     else:
         print("Pagina IRIDE non creata (IRIDE_SLUG o copia scaricata mancanti).")
