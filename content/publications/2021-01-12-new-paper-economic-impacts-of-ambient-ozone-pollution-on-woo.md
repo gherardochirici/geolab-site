@@ -5,6 +5,7 @@ format: html
 source: wordpress
 categories: Publications, Research Field
 image: /media/2021/01/Immagine-2021-04-26-121140.png
+alt: First page of the article Economic impacts of ambient ozone pollution on wood production in Italy, Scientific Reports.
 pub_title: Economic impacts of ambient ozone pollution on wood production in Italy
 authors: Sacchelli S, Carrari E, Paoletti E, Anav A, Hoshika Y, Sicard P, Screpanti A, Chirici G, Cocozza C, De Marco A
 journal: Scientific Reports

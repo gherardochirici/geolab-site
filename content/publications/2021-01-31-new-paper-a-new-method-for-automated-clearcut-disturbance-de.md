@@ -5,6 +5,7 @@ format: html
 source: wordpress
 categories: Publications, Research Field
 image: /media/2021/01/aw-7.png
+alt: First page of the article A New Method for Automated Clearcut Disturbance Detection in Mediterranean Coppice Forests Using Landsat Time Series, Remote Sensing.
 pub_title: A New Method for Automated Clearcut Disturbance Detection in Mediterranean Coppice using Landsat Time series
 authors: Giannetti F, Pegna R, Francini S, McRoberts RE, Travaglini D, Marchetti M, Mugnozza GS, Chirici G
 journal: Remote Sensing

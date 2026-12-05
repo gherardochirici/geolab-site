@@ -5,6 +5,7 @@ format: html
 source: wordpress
 categories: News, Publications
 image: /media/2021/04/20170607_121610-scaled.jpg
+alt: People working at laptops around a table in a meeting room.
 listed: no
 ---
 

@@ -231,6 +231,15 @@ def tile(meta):
     )
 
 
+def load_citations():
+    """Numero di citazioni per DOI (.private/citations.json, scritto da tools/fetch_citations.py); vuoto se manca."""
+    try:
+        return json.loads((ROOT / ".private" / "citations.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+CITATIONS = load_citations()
 NEW_PAPER = re.compile(r"^\s*new\s?paper\s*[:\-]?\s*", re.I)  # prefisso dei vecchi titoli degli articoli
 
 
@@ -248,7 +257,10 @@ def list_items(items, limit=None, thumbs=False):
         cite = ", ".join(x for x in (meta.get("journal", ""), meta.get("pub_year", "")) if x)
         doi = meta.get("doi", "")
         doi_link = f'<a class="doi" href="https://doi.org/{html.escape(doi)}">doi:{html.escape(doi)}</a>' if doi else ""
-        cite_line = " · ".join(x for x in (f"<em>{html.escape(cite)}</em>" if cite else "", doi_link) if x)
+        cited = CITATIONS.get(doi.lower(), {}).get("count") if doi else None
+        cited_text = (f'<span title="Citations according to OpenAlex, updated {html.escape(CITATIONS.get("_updated", ""))}">'
+                      f'Cited by {cited}</span>') if isinstance(cited, int) else ""
+        cite_line = " · ".join(x for x in (f"<em>{html.escape(cite)}</em>" if cite else "", doi_link, cited_text) if x)
         cite_line = f'<span class="cite">{cite_line}</span>' if cite_line else ""
         image = meta.get("thumb") or meta.get("image", "")  # thumb: prima pagina del PDF, ridotta
         if not (image and exists(image)):

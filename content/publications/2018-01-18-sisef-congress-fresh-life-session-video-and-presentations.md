@@ -5,6 +5,7 @@ format: html
 source: wordpress
 categories: Publications, Video
 image: /media/2018/01/aw.png
+alt: Logo of the XI National Congress of SISEF, Rome 2017, with the SISEF and FRESh LIFE project logos.
 listed: no
 ---
 

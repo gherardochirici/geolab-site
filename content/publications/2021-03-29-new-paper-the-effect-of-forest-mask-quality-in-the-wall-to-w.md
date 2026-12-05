@@ -5,6 +5,7 @@ format: html
 source: wordpress
 categories: Publications
 image: /media/2021/03/aw-5.png
+alt: First page of the article The Effect of Forest Mask Quality in the Wall-to-Wall Estimation of Growing Stock Volume, Remote Sensing.
 pub_title: The Effect of Forest Mask Quality in the Wall-to-Wall Estimation of Growing Stock Volume
 authors: Vangi E, D'Amico G, Francini S, Giannetti F, Lasserre B, Marchetti M, McRoberts RE, Chirici G
 journal: Remote Sensing

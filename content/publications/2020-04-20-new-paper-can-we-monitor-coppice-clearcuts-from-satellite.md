@@ -5,6 +5,7 @@ format: html
 source: wordpress
 categories: Publications, Research Field
 image: /media/2020/04/Immagine-2021-04-26-121442.png
+alt: First page of the article Monitoring clearcutting and subsequent rapid recovery in Mediterranean coppice forests with Landsat time series, Annals of Forest Science.
 pub_title: Monitoring clearcutting and subsequent rapid recovery in Mediterranean coppice forests with Landsat time series
 authors: Chirici G, Giannetti F, Mazza E, Francini S, Travaglini D, Pegna R, White JC
 journal: Annals of Forest Science

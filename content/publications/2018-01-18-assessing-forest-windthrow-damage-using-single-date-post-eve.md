@@ -5,6 +5,7 @@ format: html
 source: wordpress
 categories: Publications
 image: /media/2020/01/Immagine-2021-04-26-121849.png
+alt: First page of the article A spatially explicit database of wind disturbances in European forests over the period 2000-2018, Earth System Science Data.
 pub_title: Assessing forest windthrow damage using single-date, post-event airborne laser scanning data
 authors: Chirici G, Bottalico F, Giannetti F, Del Perugia B, Travaglini D, Nocentini S, Kutchartt E, Marchi E, Foderi C, Fioravanti M, Fattorini L, Bottai L, McRoberts RE, Næsset E, Corona P, Gozzini B
 journal: Forestry

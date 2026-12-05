@@ -43,6 +43,9 @@ jobs:
           LIVE_DASHBOARD_URL: ${{ secrets.LIVE_DASHBOARD_URL }}
           IRIDE_URL: ${{ secrets.IRIDE_URL }}
         run: python -I tools/fetch_live.py
+      - name: Update the citation counts
+        if: github.event_name != 'pull_request'
+        run: python -I tools/fetch_citations.py
       - name: Build the site into docs/
         env:
           IRIDE_SLUG: ${{ secrets.IRIDE_SLUG }}

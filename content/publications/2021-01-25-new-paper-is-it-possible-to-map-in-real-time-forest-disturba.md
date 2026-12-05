@@ -5,6 +5,7 @@ format: html
 source: wordpress
 categories: Publications, Research Field
 image: /media/2021/01/aw-8.png
+alt: First page of the article Near-real time forest change detection using PlanetScope imagery, European Journal of Remote Sensing.
 pub_title: Near-real time forest change detection using PlanetScope imagery
 authors: Francini S, McRoberts RE, Giannetti F, Mencucci M, Marchetti M, Scarascia Mugnozza G, Chirici G
 journal: European Journal of Remote Sensing

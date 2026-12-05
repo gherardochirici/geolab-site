@@ -5,6 +5,7 @@ format: html
 source: wordpress
 categories: Publications
 image: /media/2021/04/20150915_113618-scaled.jpg
+alt: Speakers seated at a table in front of a banner of the Italian Society of Silviculture and Forest Ecology during a congress session.
 listed: no
 ---
 

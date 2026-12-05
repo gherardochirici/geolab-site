@@ -5,6 +5,7 @@ format: html
 source: wordpress
 categories: Publications
 image: /media/2021/10/FAhErtdXMAUgxIK.jpg
+alt: First page of the article The TreeTalkersCheck R package, Ecological Informatics, with a diagram of tree sensor data turned into daily outputs.
 pub_title: The TreeTalkersCheck R package: An automatic daily routine to check physiological traits of trees in the forest
 authors: Zorzi I, Francini S, Chirici G, Cocozza C
 journal: Ecological Informatics
