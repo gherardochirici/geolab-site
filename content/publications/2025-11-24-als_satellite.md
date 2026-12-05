@@ -5,6 +5,11 @@ format: html
 source: wordpress
 categories: Publications
 image: /media/2025/10/1.png
+pub_title: Advancements in Forest Monitoring: Applications and Perspectives of Airborne Laser Scanning and Complementarity with Satellite Optical Data
+authors: Borghi C, Francini S, D'Amico G, Valbuena R, Chirici G
+journal: Land
+pub_year: 2025
+doi: 10.3390/land14030567
 ---
 
 <p class="">📢 <strong>New Paper Published!</strong></p>

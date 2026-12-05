@@ -231,21 +231,32 @@ def tile(meta):
     )
 
 
+NEW_PAPER = re.compile(r"^\s*new\s?paper\s*[:\-]?\s*", re.I)  # prefisso dei vecchi titoli degli articoli
+
+
 def list_items(items, limit=None, thumbs=False):
-    """Elenco di pagine; con thumbs=True ogni voce ha una miniatura (immagine della pagina o icona generica)."""
+    """Elenco di pagine; con thumbs=True (elenco delle pubblicazioni) ogni voce ha una miniatura (prima pagina del PDF,
+    immagine della pagina o icona generica), il titolo dell'articolo senza «New paper», gli autori e rivista, anno e DOI."""
     rows = ""
     for meta, _ in items[:limit]:
         url = f'/{meta["folder"]}/{meta["slug"]}/'
-        link = f'<a href="{url}">{html.escape(meta["title"])}</a><span class="muted">{meta.get("date", "")}</span>'
         if not thumbs:
-            rows += f"<li>{link}</li>"
+            rows += (f'<li><a href="{url}">{html.escape(meta["title"])}</a><span class="muted">{meta.get("date", "")}</span></li>')
             continue
+        title = meta.get("pub_title") or NEW_PAPER.sub("", meta["title"])
+        authors = f'<span class="authors">{html.escape(meta["authors"])}</span>' if meta.get("authors") else ""
+        cite = ", ".join(x for x in (meta.get("journal", ""), meta.get("pub_year", "")) if x)
+        doi = meta.get("doi", "")
+        doi_link = f'<a class="doi" href="https://doi.org/{html.escape(doi)}">doi:{html.escape(doi)}</a>' if doi else ""
+        cite_line = " · ".join(x for x in (f"<em>{html.escape(cite)}</em>" if cite else "", doi_link) if x)
+        cite_line = f'<span class="cite">{cite_line}</span>' if cite_line else ""
         image = meta.get("thumb") or meta.get("image", "")  # thumb: prima pagina del PDF, ridotta
         if not (image and exists(image)):
             image = "/img/icon-paper.svg"
         rows += (
             f'<li class="with-thumb"><a class="thumb" href="{url}" tabindex="-1" aria-hidden="true">'
-            f'<img src="{image}" alt="" loading="lazy" decoding="async"></a><div class="item-text">{link}</div></li>'
+            f'<img src="{image}" alt="" loading="lazy" decoding="async"></a>'
+            f'<div class="item-text"><a href="{url}">{html.escape(title)}</a>{authors}{cite_line}</div></li>'
         )
     return f'<ul class="list{" with-thumbs" if thumbs else ""}">{rows}</ul>'
 
@@ -322,6 +333,7 @@ def build():
     recent_news = [n for n in data["news"] if n[0].get("date", "") >= ARCHIVE_BEFORE]
     archive_news = [n for n in data["news"] if n[0].get("date", "") < ARCHIVE_BEFORE]
     shown = {name: (recent_news if name == "news" else data[name]) for name in SECTIONS}
+    shown["publications"] = [p for p in data["publications"] if p[0].get("listed") != "no"]  # `listed: no`: non è un articolo
 
     home_lists = "".join(
         f'<div id="{name}"><h2><a href="/{name}/">{SECTIONS[name]}</a></h2>{list_items(shown[name], HOME_COUNT)}</div>'
@@ -351,7 +363,7 @@ def build():
             more = f'<p class="more"><a href="/news/archive/">News archive: {len(archive_news)} items before {ARCHIVE_BEFORE[:4]}</a></p>' if archive_news else ""
             body = f'<section><h1 class="section-title">{label}</h1>{list_items(shown[name])}{more}</section>'
         else:
-            body = f'<section><h1 class="section-title">{label}</h1>{list_items(data[name], thumbs=(name == "publications"))}</section>'
+            body = f'<section><h1 class="section-title">{label}</h1>{list_items(shown[name] if name == "publications" else data[name], thumbs=(name == "publications"))}</section>'
         write(f"{name}/index.html", wrap(f"{label} | {SITE['name']}", body, path=f"/{name}/"))
     # Pagina LIVE: pagina generica (testo in content/live.md) con una scheda per ogni sottopagina visibile.
     # La dashboard (static/live/app/index.html, scaricata da tools/fetch_live.py) sta in un iframe della stessa

@@ -5,6 +5,11 @@ format: html
 source: wordpress
 categories: Publications
 image: /media/2025/10/4.png
+pub_title: GEDI and Sentinel data integration for quantifying agroforestry tree height and stocks
+authors: D’Amico G, Vangi E, Schwartz M, Giannetti F, Francini S, Corona P, Mattioli W, Chirici G
+journal: Journal of Environmental Management
+pub_year: 2025
+doi: 10.1016/j.jenvman.2025.127197
 ---
 
 <p class="">📢 <strong>New Paper Published!</strong></p>

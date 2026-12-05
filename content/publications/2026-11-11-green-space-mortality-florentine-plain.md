@@ -6,6 +6,11 @@ categories: Publications
 image: /media/2026/11/florentine-plain-s1-card.jpg
 alt: Map of the Florentine plain showing preventable deaths per 10,000 inhabitants by census tract if every tract reached an NDVI of at least 0.5. The highest rates are in the urban centre of Florence, and tracts already above the threshold are shown in green.
 social_image: /media/2026/11/florentine-plain-s1-card.jpg
+pub_title: Green space exposure and mortality in the Florentine plain: preventable deaths at the census tract level and uncertainty analysis
+authors: Baccini M, Burbui G, Nuvolone D, Borghi C, Lachi A, Mancuso S, Chirici G
+journal: Stochastic Environmental Research and Risk Assessment
+pub_year: 2026
+doi: 10.1007/s00477-026-03217-y
 ---
 
 Increasing urban green space is a preventive public health strategy. An open access article published in April 2026 in *Stochastic Environmental Research and Risk Assessment* shows that sufficient exposure to residential green space in the Florentine plain (Tuscany, Italy), measured with the satellite index NDVI within 300 m of homes, could prevent up to several hundred deaths per year among adults over 35 and reduce social and health inequalities. geoLAB is among the authors of the study.

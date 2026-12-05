@@ -5,6 +5,11 @@ format: html
 source: wordpress
 categories: Publications
 image: /media/2021/03/aw-5.png
+pub_title: The Effect of Forest Mask Quality in the Wall-to-Wall Estimation of Growing Stock Volume
+authors: Vangi E, D'Amico G, Francini S, Giannetti F, Lasserre B, Marchetti M, McRoberts RE, Chirici G
+journal: Remote Sensing
+pub_year: 2021
+doi: 10.3390/rs13051038
 ---
 
 <figure class="wp-block-image size-large is-style-default"><img src="/media/2021/03/elia_forestmask.png" alt="" class="wp-image-906"/></figure>

@@ -5,6 +5,7 @@ format: html
 source: wordpress
 categories: Publications
 image: /media/2021/04/20150915_113618-scaled.jpg
+listed: no
 ---
 
 Forest operations are recognized as sources of soil disturbance and erosion and have been the subject of much research since the 1950s. In particular, machine trafficking causes soil compaction and rutting, and is one of the major sources of human-induced forest soil degradation.

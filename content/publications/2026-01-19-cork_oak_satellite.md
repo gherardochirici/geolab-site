@@ -5,7 +5,13 @@ format: html
 source: wordpress
 categories: Publications
 image: /media/2025/10/2.png
+alt: First page of the review article on satellite remote sensing for monitoring cork oak woodlands, next to the geoLAB logo and the words New Paper.
 thumb: /img/papers/2026-01-19-cork_oak_satellite.jpg
+pub_title: Satellite Remote Sensing for Monitoring Cork Oak Woodlands—A Comprehensive Literature Review
+authors: Bambagioni E, Anzilotti S, Borghi C, Chirici G, Salbitano F, Marchetti M, Francini S
+journal: Diversity
+pub_year: 2025
+doi: 10.3390/d17060420
 ---
 
 <p class="">📢 <strong>New Paper Published!</strong></p>

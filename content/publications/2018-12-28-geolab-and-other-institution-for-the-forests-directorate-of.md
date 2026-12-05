@@ -5,6 +5,7 @@ format: html
 source: wordpress
 categories: News, Publications
 image: /media/2021/04/20170607_121610-scaled.jpg
+listed: no
 ---
 
 Following the VAIA storm, the Forests Directorate of the Ministry of Agriculture, Food, Forestry and Tourism began a phase of data collection for the estimation of forest that was necessary for national level planning and for European aid application.

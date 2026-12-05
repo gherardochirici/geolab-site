@@ -5,6 +5,11 @@ format: html
 source: wordpress
 categories: Publications
 image: /media/2025/10/3.png
+pub_title: National Forest Inventory in Italy: new perspectives for forest monitoring
+authors: D’Amico G, Chirici G, Campetella G, Canullo R, Cervellini M, Chelli S, Di Biase RM, Fattorini L, Floris A, Franceschi S, Francini S, Giannetti F, Marcelli A, Marcheselli M, Mattioli W, Notarangelo M, Papitto G, Parisi F, Pisani C, Saba EP, Quatrini V, Vangi E, Corona P
+journal: Annals of Forest Science
+pub_year: 2025
+doi: 10.1186/s13595-025-01303-9
 ---
 
 <p class="">📢 <strong>New Paper Published!</strong></p>

@@ -5,6 +5,11 @@ format: html
 source: wordpress
 categories: Publications, Research Field
 image: /media/2023/11/20231115093542626.jpg
+pub_title: Robotics in Forest Inventories: SPOT’s First Steps
+authors: Chirici G, Giannetti F, D'Amico G, Vangi E, Francini S, Borghi C, Corona P, Travaglini D
+journal: Forests
+pub_year: 2023
+doi: 10.3390/f14112170
 ---
 
 <p class="">In Vallombrosa forest (Italy), the geoLAB - Laboratory of Forest Geomatics team moved the first steps in the use of SPOT - Boston Dynamics' unmanned ground vehicle - for forest inventories. </p>

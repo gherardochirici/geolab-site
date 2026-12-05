@@ -5,6 +5,11 @@ format: html
 source: wordpress
 categories: Publications
 image: /media/2020/01/Immagine-2021-04-26-121849.png
+pub_title: Assessing forest windthrow damage using single-date, post-event airborne laser scanning data
+authors: Chirici G, Bottalico F, Giannetti F, Del Perugia B, Travaglini D, Nocentini S, Kutchartt E, Marchi E, Foderi C, Fioravanti M, Fattorini L, Bottai L, McRoberts RE, Næsset E, Corona P, Gozzini B
+journal: Forestry
+pub_year: 2017
+doi: 10.1093/forestry/cpx029
 ---
 
 Wind is a major forest disturbance agent in Europe and a key component of the dynamics of many forest ecosystems, particularly in temperate forests . Large storms are complex and extreme meteorological events. These events are increased all over Europe.
