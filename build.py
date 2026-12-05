@@ -120,7 +120,8 @@ def snippet(body, limit=200):
     return ""
 
 
-def page(title, body, description="", nav_extra="", path="/", image=OG_DEFAULT):
+def page(title, body, description="", nav_extra="", path="/", image=OG_DEFAULT, noindex=False):
+    robots = '<meta name="robots" content="noindex,nofollow,noarchive">\n' if noindex else ""
     desc = f'<meta name="description" content="{html.escape(description)}">' if description else ""
     # Anteprima dei link condivisi (Facebook, LinkedIn, messaggi): indirizzi assoluti sul dominio pubblico.
     og = (
@@ -139,7 +140,7 @@ def page(title, body, description="", nav_extra="", path="/", image=OG_DEFAULT):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
-{desc}
+{robots}{desc}
 {og}
 <link rel="icon" type="image/png" href="/img/logo/favicon-64.png">
 <link rel="stylesheet" href="/css/site.css">
@@ -243,6 +244,11 @@ def list_items(items, limit=None):
 LIVE_TITLE = "LIVE"
 LIVE_INTRO = ("A demonstration of the geoLAB at work: simulated activity of computing machines and studies, "
               "shown as a live dashboard. The data are illustrative.")
+# Sottopagine visibili della pagina LIVE (nome, indirizzo, frase). La pagina IRIDE è riservata e non sta qui.
+LIVE_SUBPAGES = [
+    ("DASHBOARD", "/live/dashboard/",
+     "Simulated activity of computing machines and studies at the geoLAB, shown as a live dashboard. The data are illustrative."),
+]
 
 
 def live_texts():
@@ -292,8 +298,8 @@ def build():
     )
     pages_nav = f'<nav class="foot-pages" aria-label="More pages">{pages_nav}</nav>' if pages_nav else ""
 
-    def wrap(title, body, description="", path="/", image=OG_DEFAULT):
-        return page(title, body, description, pages_nav, path, image)
+    def wrap(title, body, description="", path="/", image=OG_DEFAULT, noindex=False):
+        return page(title, body, description, pages_nav, path, image, noindex)
 
     recent_news = [n for n in data["news"] if n[0].get("date", "") >= ARCHIVE_BEFORE]
     archive_news = [n for n in data["news"] if n[0].get("date", "") < ARCHIVE_BEFORE]
@@ -329,16 +335,36 @@ def build():
         else:
             body = f'<section><h1 class="section-title">{label}</h1>{list_items(data[name])}</section>'
         write(f"{name}/index.html", wrap(f"{label} | {SITE['name']}", body, path=f"/{name}/"))
-    # Pagina LIVE: la dashboard (static/live/app/index.html, scaricata da tools/fetch_live.py) sta in un iframe
-    # della stessa origine dentro la cornice del sito; lo script ne adatta l'altezza al contenuto.
-    live_body = """
+    # Pagina LIVE: pagina generica (testo in content/live.md) con una scheda per ogni sottopagina visibile.
+    # La dashboard (static/live/app/index.html, scaricata da tools/fetch_live.py) sta in un iframe della stessa
+    # origine dentro la cornice del sito, alla sottopagina /live/dashboard/; lo script ne adatta l'altezza.
+    # La pagina IRIDE NON compare qui: vedi sotto (indirizzo riservato, non collegato da nessuna parte).
+    live_meta, live_text = parse(CONTENT / "live.md")
+    live_cards = "".join(
+        f'<a class="live-card" href="{href}"><span class="live-card-title">{html.escape(name)}</span>'
+        f'<span class="live-card-text">{html.escape(text)}</span></a>'
+        for name, href, text in LIVE_SUBPAGES
+    )
+    live_home = f"""
 <section class="live">
-  <h1 class="section-title">__LIVE_TITLE__</h1>
-  <p class="sub">__LIVE_INTRO__</p>
+  <h1 class="section-title">{html.escape(live_meta.get("title", "LIVE"))}</h1>
+  <div class="single live-text">{markdown(live_text)}</div>
+  <div class="live-cards">{live_cards}</div>
+</section>
+"""
+    write("live/index.html", wrap(f"LIVE | {SITE['name']}", live_home, live_meta.get("subtitle", ""), "/live/"))
+
+    def live_frame(src, frame_title, noscript_label, tag):
+        """Sottopagina di LIVE: cornice del sito con un iframe della stessa origine che adatta l'altezza al contenuto."""
+        return """
+<section class="live">
+  <p class="crumbs"><a href="/live/">LIVE</a> / __TAG__</p>
+  <h1 class="section-title">__TITLE__</h1>
+  <p class="sub">__INTRO__</p>
   <div class="live-frame">
-    <iframe id="live-app" src="/live/app/" title="The geoLAB at work: live dashboard" loading="eager"></iframe>
+    <iframe id="live-app" src="__SRC__" title="__FRAME_TITLE__" loading="eager"></iframe>
   </div>
-  <noscript><p class="note">JavaScript is needed to show the dashboard inside this page. <a href="/live/app/">Open the dashboard on its own page</a>.</p></noscript>
+  <noscript><p class="note">JavaScript is needed to show this page inside the site frame. <a href="__SRC__">__LABEL__</a>.</p></noscript>
 </section>
 <script>
 (function () {
@@ -355,10 +381,30 @@ def build():
   setInterval(fit, 2500);
 })();
 </script>
-"""
+""".replace("__TAG__", tag).replace("__SRC__", src).replace("__FRAME_TITLE__", html.escape(frame_title)).replace("__LABEL__", noscript_label)
+
     live_title, live_intro = live_texts()
-    live_body = live_body.replace("__LIVE_TITLE__", html.escape(live_title)).replace("__LIVE_INTRO__", html.escape(live_intro))
-    write("live/index.html", wrap(f"LIVE | {SITE['name']}", live_body, live_intro, "/live/"))
+    dash = live_frame("/live/app/", "The geoLAB at work: live dashboard", "Open the dashboard on its own page", "DASHBOARD")
+    dash = dash.replace("__TITLE__", html.escape(live_title)).replace("__INTRO__", html.escape(live_intro))
+    write("live/dashboard/index.html", wrap(f"DASHBOARD | LIVE | {SITE['name']}", dash, live_intro, "/live/dashboard/"))
+
+    # Pagina IRIDE (riservata): esiste solo se la variabile IRIDE_SLUG (secret del repository, mai nel codice) e la copia
+    # scaricata da tools/fetch_live.py (.private/iride/index.html, mai nel repository) sono presenti. Indirizzo
+    # /live/<IRIDE_SLUG>/, non collegato dal sito, con noindex; il repository è pubblico: l'indirizzo non va scritto qui.
+    iride_slug = os.environ.get("IRIDE_SLUG", "").strip()
+    iride_src = ROOT / ".private" / "iride" / "index.html"
+    if iride_slug and iride_src.exists():
+        if not re.fullmatch(r"[a-z0-9]{16,64}", iride_slug):
+            print("Attenzione: IRIDE_SLUG non valido (16-64 caratteri a-z0-9), pagina IRIDE non creata.")
+        else:
+            write(f"live/{iride_slug}/app/index.html", iride_src.read_text(encoding="utf-8"))
+            iride = live_frame(f"/live/{iride_slug}/app/", "IRIDE scene map", "Open the map on its own page", "IRIDE")
+            iride = iride.replace("__TITLE__", "IRIDE scene map").replace("__INTRO__", "Interactive map of IRIDE satellite scenes.")
+            write(f"live/{iride_slug}/index.html",
+                  wrap(f"IRIDE scene map | {SITE['name']}", iride, "", f"/live/{iride_slug}/", noindex=True))
+            print("Pagina IRIDE creata (indirizzo non stampato).")
+    else:
+        print("Pagina IRIDE non creata (IRIDE_SLUG o copia scaricata mancanti).")
     if archive_news:
         body = (f'<section><h1 class="section-title">News archive</h1><p class="sub">News published before {ARCHIVE_BEFORE[:4]}. '
                 f'<a href="/news/">Back to recent news</a></p>{list_items(archive_news)}</section>')
