@@ -6,6 +6,7 @@ source: wordpress
 categories: Publications
 image: /media/2025/10/1.png
 alt: First page of the article Advancements in Forest Monitoring: Applications and Perspectives of Airborne Laser Scanning and Complementarity with Satellite Optical Data, Land, next to the geoLAB logo and the words New Paper.
+thumb: /img/papers/2025-11-24-als_satellite.jpg
 pub_title: Advancements in Forest Monitoring: Applications and Perspectives of Airborne Laser Scanning and Complementarity with Satellite Optical Data
 authors: Borghi C, Francini S, D'Amico G, Valbuena R, Chirici G
 journal: Land
