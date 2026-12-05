@@ -496,6 +496,7 @@ def build():
             kicker = SECTIONS.get(folder, "").rstrip("s") or ""
             date = meta.get("date", "")
             kicker_text = ", ".join(x for x in (kicker, "" if folder == "pages" else (date if folder != "projects" else meta.get("year", ""))) if x)
+            page_title = meta.get("pub_title") or meta["title"]  # articoli: titolo ufficiale, senza «New paper»
             logo = f'<img class="project-logo" src="{meta["logo"]}" alt="{html.escape(meta["title"])} logo">' if meta.get("logo") else ""
             image = ""
             if folder == "news" and meta.get("image") and exists(meta["image"]):
@@ -505,7 +506,7 @@ def build():
             html_body = f"""
 <article class="single">
   <p class="kicker">{html.escape(kicker_text)}</p>
-  <h1>{html.escape(meta['title'])}</h1>
+  <h1>{html.escape(page_title)}</h1>
   {sub}
   {logo}
   {image}
@@ -517,7 +518,7 @@ def build():
             description = meta.get("subtitle") or (snippet(body) if meta.get("format") != "html" else "")
             write(
                 f"{folder}/{meta['slug']}/index.html",
-                wrap(f"{meta['title']} | {SITE['name']}", html_body, description, f"/{folder}/{meta['slug']}/", og_image(meta, meta["slug"], ROOT)),
+                wrap(f"{page_title} | {SITE['name']}", html_body, description, f"/{folder}/{meta['slug']}/", og_image(meta, meta["slug"], ROOT)),
             )
 
     # Reindirizzamenti dai vecchi indirizzi WordPress (redirects.json, prodotto da tools/import_wp.py): GitHub Pages non ha
