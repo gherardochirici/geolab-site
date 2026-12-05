@@ -244,6 +244,15 @@ def list_items(items, limit=None):
 LIVE_TITLE = "LIVE"
 LIVE_INTRO = ("A demonstration of the geoLAB at work: simulated activity of computing machines and studies, "
               "shown as a live dashboard. The data are illustrative.")
+# Testo di presentazione della pagina IRIDE (solo informazioni sul programma, già pubbliche: niente risultati dell'articolo).
+IRIDE_INTRO = (
+    "IRIDE is the Italian national Earth Observation programme, funded by the Recovery and Resilience Plan (PNRR) and "
+    "coordinated by the European Space Agency with the Italian Space Agency (ASI). Its first constellation in operation, "
+    "Hawk for Earth Observation (HEO), carries the MS2 multispectral imager, with 2.5 m visible and near-infrared bands "
+    "designed to match those of Sentinel-2; at full capacity it will include 25 satellites in Sun-synchronous orbit. "
+    "This map shows where and when the HEO scenes published on the ASI MarketPlace were acquired. Each dot is a scene: "
+    "filter by satellite, cloud cover or period, replay the acquisitions over time, and zoom in to see the footprint of a scene."
+)
 # Sottopagine visibili della pagina LIVE (nome, indirizzo, frase). La pagina IRIDE è riservata e non sta qui.
 LIVE_SUBPAGES = [
     ("DASHBOARD", "/live/dashboard/",
@@ -399,9 +408,9 @@ def build():
         else:
             write(f"live/{iride_slug}/app/index.html", iride_src.read_text(encoding="utf-8"))
             iride = live_frame(f"/live/{iride_slug}/app/", "IRIDE scene map", "Open the map on its own page", "IRIDE")
-            iride = iride.replace("__TITLE__", "IRIDE scene map").replace("__INTRO__", "Interactive map of IRIDE satellite scenes.")
+            iride = iride.replace("__TITLE__", "IRIDE scene map").replace("__INTRO__", html.escape(IRIDE_INTRO)).replace('class="sub"', 'class="sub live-intro"', 1)
             write(f"live/{iride_slug}/index.html",
-                  wrap(f"IRIDE scene map | {SITE['name']}", iride, "", f"/live/{iride_slug}/", noindex=True))
+                  wrap(f"IRIDE scene map | {SITE['name']}", iride, IRIDE_INTRO.split(". ")[0] + ".", f"/live/{iride_slug}/", noindex=True))
             print("Pagina IRIDE creata (indirizzo non stampato).")
     else:
         print("Pagina IRIDE non creata (IRIDE_SLUG o copia scaricata mancanti).")
