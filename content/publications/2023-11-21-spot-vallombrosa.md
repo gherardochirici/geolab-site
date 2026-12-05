@@ -6,6 +6,7 @@ source: wordpress
 categories: Publications, Research Field
 image: /media/2023/11/20231115093542626.jpg
 alt: A yellow four-legged robot standing on the forest floor next to a tree trunk.
+thumb: /img/papers/2023-11-21-spot-vallombrosa.jpg
 pub_title: Robotics in Forest Inventories: SPOT’s First Steps
 authors: Chirici G, Giannetti F, D'Amico G, Vangi E, Francini S, Borghi C, Corona P, Travaglini D
 journal: Forests
