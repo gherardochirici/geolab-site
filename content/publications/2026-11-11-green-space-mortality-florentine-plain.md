@@ -5,6 +5,7 @@ subtitle: Open access article in Stochastic Environmental Research and Risk Asse
 categories: Publications
 image: /media/2026/11/florentine-plain-s1-card.jpg
 alt: Map of the Florentine plain showing preventable deaths per 10,000 inhabitants by census tract if every tract reached an NDVI of at least 0.5. The highest rates are in the urban centre of Florence, and tracts already above the threshold are shown in green.
+thumb: /img/papers/2026-11-11-green-space-mortality-florentine-plain.jpg
 social_image: /media/2026/11/florentine-plain-s1-card.jpg
 pub_title: Green space exposure and mortality in the Florentine plain: preventable deaths at the census tract level and uncertainty analysis
 authors: Baccini M, Burbui G, Nuvolone D, Borghi C, Lachi A, Mancuso S, Chirici G
