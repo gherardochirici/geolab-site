@@ -351,13 +351,24 @@ LIVE_TITLE = "LIVE"
 LIVE_INTRO = ("A demonstration of the geoLAB at work: simulated activity of computing machines and studies, "
               "shown as a live dashboard. The data are illustrative.")
 # Testo di presentazione della pagina IRIDE (solo informazioni sul programma, già pubbliche: niente risultati dell'articolo).
+# Sono frammenti HTML scritti qui (non vengono dall'esterno): i collegamenti sono quelli ufficiali del programma.
 IRIDE_INTRO = (
     "IRIDE is the Italian national Earth Observation programme, funded by the Recovery and Resilience Plan (PNRR) and "
     "coordinated by the European Space Agency with the Italian Space Agency (ASI). Its first constellation in operation, "
     "Hawk for Earth Observation (HEO), carries the MS2 multispectral imager, with 2.5 m visible and near-infrared bands "
     "designed to match those of Sentinel-2; at full capacity it will include 25 satellites in Sun-synchronous orbit. "
-    "This map shows where and when the HEO scenes published on the ASI MarketPlace were acquired. Each dot is a scene: "
+    'For more information on the IRIDE project visit <a href="https://www.asi.it/scienze-della-terra/iride/">'
+    "https://www.asi.it/scienze-della-terra/iride/</a>. "
+    "This map shows where and when the HEO scenes published on the "
+    '<a href="https://marketplace.iride.earth/en">ASI MarketPlace</a> were acquired. Each dot is a scene: '
     "filter by satellite, cloud cover or period, replay the acquisitions over time, and zoom in to see the footprint of a scene."
+)
+IRIDE_INTRO_TEXT = re.sub(r"<[^>]+>", "", IRIDE_INTRO)  # senza collegamenti, per la descrizione della pagina
+# Paragrafo sotto la mappa.
+IRIDE_OUTRO = (
+    "geoLAB is actively involved in developing methods for ingesting IRIDE data in different pipelines related to forest "
+    'and environmental monitoring, for more information on our procedure see <a href="https://doi.org/10.31223/X58G13">'
+    "https://doi.org/10.31223/X58G13</a>."
 )
 # Sottopagine visibili della pagina LIVE (nome, indirizzo, immagine in static/, frase). La pagina IRIDE è riservata e non sta qui.
 LIVE_SUBPAGES = [
@@ -471,7 +482,7 @@ def build():
 """
     write("live/index.html", wrap(f"LIVE | {SITE['name']}", live_home, live_meta.get("subtitle", ""), "/live/"))
 
-    def live_frame(src, frame_title, noscript_label, tag):
+    def live_frame(src, frame_title, noscript_label, tag, after=""):
         """Sottopagina di LIVE: cornice del sito con un iframe della stessa origine che adatta l'altezza al contenuto."""
         return """
 <section class="live">
@@ -481,6 +492,7 @@ def build():
   <div class="live-frame">
     <iframe id="live-app" src="__SRC__" title="__FRAME_TITLE__" loading="eager"></iframe>
   </div>
+  __AFTER__
   <noscript><p class="note">JavaScript is needed to show this page inside the site frame. <a href="__SRC__">__LABEL__</a>.</p></noscript>
 </section>
 <script>
@@ -498,7 +510,7 @@ def build():
   setInterval(fit, 2500);
 })();
 </script>
-""".replace("__TAG__", tag).replace("__SRC__", src).replace("__FRAME_TITLE__", html.escape(frame_title)).replace("__LABEL__", noscript_label)
+""".replace("__AFTER__", after).replace("__TAG__", tag).replace("__SRC__", src).replace("__FRAME_TITLE__", html.escape(frame_title)).replace("__LABEL__", noscript_label)
 
     live_title, live_intro = live_texts()
     dash = live_frame("/live/app/", "The geoLAB at work: live dashboard", "Open the dashboard on its own page", "DASHBOARD")
@@ -515,10 +527,11 @@ def build():
             print("Attenzione: IRIDE_SLUG non valido (16-64 caratteri a-z0-9), pagina IRIDE non creata.")
         else:
             write(f"live/{iride_slug}/app/index.html", iride_src.read_text(encoding="utf-8"))
-            iride = live_frame(f"/live/{iride_slug}/app/", "IRIDE HEO", "Open the map on its own page", "IRIDE")
-            iride = iride.replace("__TITLE__", "IRIDE HEO").replace("__INTRO__", html.escape(IRIDE_INTRO)).replace('class="sub"', 'class="sub live-intro"', 1)
+            iride = live_frame(f"/live/{iride_slug}/app/", "IRIDE HEO", "Open the map on its own page", "IRIDE",
+                               after='<p class="sub live-intro live-outro">' + IRIDE_OUTRO + "</p>")
+            iride = iride.replace("__TITLE__", "IRIDE HEO").replace("__INTRO__", IRIDE_INTRO).replace('class="sub"', 'class="sub live-intro"', 1)
             write(f"live/{iride_slug}/index.html",
-                  wrap(f"IRIDE HEO | {SITE['name']}", iride, IRIDE_INTRO.split(". ")[0] + ".", f"/live/{iride_slug}/", noindex=True))
+                  wrap(f"IRIDE HEO | {SITE['name']}", iride, IRIDE_INTRO_TEXT.split(". ")[0] + ".", f"/live/{iride_slug}/", noindex=True))
             print("Pagina IRIDE creata (indirizzo non stampato).")
     else:
         print("Pagina IRIDE non creata (IRIDE_SLUG o copia scaricata mancanti).")
