@@ -55,6 +55,14 @@ h2 { font: 700 15px/1.2 var(--sans); text-transform: uppercase; letter-spacing: 
 .list li { padding: 12px 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
 .list.with-thumbs li { flex-direction: row; align-items: center; gap: 16px; }
 .list.with-thumbs .item-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cite-box { margin: 36px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+.cite-total { margin: 0 0 4px; font: 600 18px/1.3 var(--sans); }
+.cite-chart { display: block; width: 100%; max-width: 560px; height: auto; margin: 8px 0; }
+.cite-chart .bar { fill: var(--accent); }
+.cite-chart .bar.partial { opacity: .45; }
+.cite-chart text { fill: var(--muted); font: 12px var(--sans); }
+.cite-chart .val { fill: var(--text); }
+.cite-note { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
 .authors { color: var(--text); font-size: 14px; line-height: 1.4; }
 .cite { color: var(--muted); font-size: 14px; }
 .cite a { color: inherit; }

@@ -240,6 +240,44 @@ def load_citations():
 
 
 CITATIONS = load_citations()
+def ordinal(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def citation_box(meta):
+    """Citazioni per anno (grafico a barre in SVG) e percentile, da OpenAlex (.private/citations.json); vuoto se mancano."""
+    entry = CITATIONS.get(meta.get("doi", "").lower())
+    if not entry or not entry.get("by_year"):
+        return ""
+    by_year = {int(y): n for y, n in entry["by_year"].items()}
+    this_year = int(CITATIONS.get("_updated", "0000")[:4]) or max(by_year)
+    first = int(meta.get("pub_year") or min(by_year))
+    years = list(range(min(first, min(by_year)), max(this_year, max(by_year)) + 1))
+    values = [by_year.get(y, 0) for y in years]
+    top = max(values) or 1
+    w, h, pad_l, pad_b, pad_t = 560, 190, 8, 28, 22
+    slot = (w - 2 * pad_l) / len(years)
+    bar = min(44.0, slot * 0.7)
+    bars = ""
+    for i, (y, v) in enumerate(zip(years, values)):
+        bh = (h - pad_b - pad_t) * v / top
+        x = pad_l + i * slot + (slot - bar) / 2
+        partial = " partial" if y == this_year else ""
+        bars += (f'<rect class="bar{partial}" x="{x:.1f}" y="{h - pad_b - bh:.1f}" width="{bar:.1f}" height="{max(bh, 0.5):.1f}" rx="2"/>'
+                 f'<text class="val" x="{x + bar / 2:.1f}" y="{h - pad_b - bh - 5:.1f}" text-anchor="middle">{v}</text>'
+                 f'<text class="yr" x="{x + bar / 2:.1f}" y="{h - 9}" text-anchor="middle">{y}</text>')
+    summary = "; ".join(f"{y}: {v}" for y, v in zip(years, values))
+    chart = (f'<svg class="cite-chart" viewBox="0 0 {w} {h}" role="img" aria-label="Citations per year. {summary}">{bars}</svg>')
+    facts = []
+    if isinstance(entry.get("percentile"), (int, float)):
+        facts.append(f"{ordinal(int(entry['percentile'] * 100))} percentile for citations among papers of the same field and year")
+    if isinstance(entry.get("fwci"), (int, float)):
+        facts.append(f"field-weighted citation impact {entry['fwci']:g} (1.0 is the world average)")
+    note = (f'<p class="cite-note">{html.escape("; ".join(facts))}. ' if facts else '<p class="cite-note">') +         f'Source: OpenAlex, updated {html.escape(CITATIONS.get("_updated", ""))}. {this_year} is a partial year.</p>'
+    return (f'<section class="cite-box"><h2>Citations</h2><p class="cite-total">{entry["count"]} citations in total</p>'
+            f'{chart}{note}</section>')
+
+
 NEW_PAPER = re.compile(r"^\s*new\s?paper\s*[:\-]?\s*", re.I)  # prefisso dei vecchi titoli degli articoli
 
 
@@ -473,6 +511,7 @@ def build():
   {image}
   {render_body(meta, body)}
   {link}
+  {citation_box(meta) if folder == "publications" else ""}
   {funding_box(meta)}
 </article>"""
             description = meta.get("subtitle") or (snippet(body) if meta.get("format") != "html" else "")
