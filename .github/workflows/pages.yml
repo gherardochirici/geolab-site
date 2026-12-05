@@ -28,12 +28,27 @@ jobs:
       - name: Automatic checks on the pull request
         if: github.event_name == 'pull_request'
         run: python -I tools/check_pr.py --base origin/${{ github.base_ref }}
-      - name: Update the LIVE page from the private link
+      # Last good copy of the reserved IRIDE page (the repository is public, so the copy is not committed).
+      # A new cache entry is saved at the end of every run; restore-keys picks the most recent one.
+      - name: Restore the last IRIDE copy
+        if: github.event_name != 'pull_request'
+        uses: actions/cache@v4
+        with:
+          path: .private
+          key: iride-${{ github.run_id }}
+          restore-keys: iride-
+      - name: Update the LIVE pages from the private links
         if: github.event_name != 'pull_request'
         env:
           LIVE_DASHBOARD_URL: ${{ secrets.LIVE_DASHBOARD_URL }}
+          IRIDE_URL: ${{ secrets.IRIDE_URL }}
         run: python -I tools/fetch_live.py
+      - name: Update the citation counts
+        if: github.event_name != 'pull_request'
+        run: python -I tools/fetch_citations.py
       - name: Build the site into docs/
+        env:
+          IRIDE_SLUG: ${{ secrets.IRIDE_SLUG }}
         run: python -I build.py
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request'

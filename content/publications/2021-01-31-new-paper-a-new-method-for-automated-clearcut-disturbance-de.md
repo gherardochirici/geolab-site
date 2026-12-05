@@ -5,6 +5,13 @@ format: html
 source: wordpress
 categories: Publications, Research Field
 image: /media/2021/01/aw-7.png
+alt: First page of the article A New Method for Automated Clearcut Disturbance Detection in Mediterranean Coppice Forests Using Landsat Time Series, Remote Sensing.
+thumb: /img/papers/2021-01-31-new-paper-a-new-method-for-automated-clearcut-dis.jpg
+pub_title: A New Method for Automated Clearcut Disturbance Detection in Mediterranean Coppice using Landsat Time series
+authors: Giannetti F, Pegna R, Francini S, McRoberts RE, Travaglini D, Marchetti M, Mugnozza GS, Chirici G
+journal: Remote Sensing
+pub_year: 2020
+doi: 10.3390/rs12223720
 ---
 
 <p>Sustainable forest management (SFM) is monitored using criteria and indicators. Many international framoworks such as FAO, Forest Europe requires to each country to report the net annual average change in forest area and the possible reasons for forest loss such as logging activities, natural disturbances, and changes in land use. SFM indicators are usually estimated using National Forest Inventory (NFI) sample data acquired for reporting aggregated statistics at national or large subnational levels. Such statistics are most frequently updated every 5 or 10 years and are based on time-consuming and expensive field survey.  In the last decades forest inventories have increasingly used remote sensing (RS) technologies to estimate forest parameters in a more cost-efficient way. In this regards, in this study we developed a new change detectio aglogorithm the <strong>Two Thresholds Method (TTM)</strong> that is able to detect forest disturbances usign Landsat Time Series data using a short time window to map clearcut forest distrubances in Mediterranean coppices forests. </p>

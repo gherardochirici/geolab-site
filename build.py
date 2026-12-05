@@ -120,7 +120,8 @@ def snippet(body, limit=200):
     return ""
 
 
-def page(title, body, description="", nav_extra="", path="/", image=OG_DEFAULT):
+def page(title, body, description="", nav_extra="", path="/", image=OG_DEFAULT, noindex=False):
+    robots = '<meta name="robots" content="noindex,nofollow,noarchive">\n' if noindex else ""
     desc = f'<meta name="description" content="{html.escape(description)}">' if description else ""
     # Anteprima dei link condivisi (Facebook, LinkedIn, messaggi): indirizzi assoluti sul dominio pubblico.
     og = (
@@ -139,7 +140,7 @@ def page(title, body, description="", nav_extra="", path="/", image=OG_DEFAULT):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
-{desc}
+{robots}{desc}
 {og}
 <link rel="icon" type="image/png" href="/img/logo/favicon-64.png">
 <link rel="stylesheet" href="/css/site.css">
@@ -230,19 +231,139 @@ def tile(meta):
     )
 
 
-def list_items(items, limit=None):
+def load_citations():
+    """Numero di citazioni per DOI (.private/citations.json, scritto da tools/fetch_citations.py); vuoto se manca."""
+    try:
+        return json.loads((ROOT / ".private" / "citations.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+CITATIONS = load_citations()
+def ordinal(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def citation_series(meta):
+    """Dati bibliometrici di un articolo (OpenAlex, .private/citations.json): voce, anni, valori, anno corrente; None se mancano."""
+    entry = CITATIONS.get(meta.get("doi", "").lower())
+    if not entry or not entry.get("by_year"):
+        return None
+    by_year = {int(y): n for y, n in entry["by_year"].items()}
+    this_year = int(CITATIONS.get("_updated", "0000")[:4]) or max(by_year)
+    first = int(meta.get("pub_year") or min(by_year))
+    years = list(range(min(first, min(by_year)), max(this_year, max(by_year)) + 1))
+    return entry, years, [by_year.get(y, 0) for y in years], this_year
+
+
+def citation_facts(entry):
+    facts = []
+    if isinstance(entry.get("percentile"), (int, float)):
+        facts.append(f"{ordinal(int(entry['percentile'] * 100))} percentile for citations among papers of the same field and year")
+    if isinstance(entry.get("fwci"), (int, float)):
+        facts.append(f"field-weighted citation impact {entry['fwci']:g} (1.0 is the world average)")
+    return facts
+
+
+def citation_svg(years, values, this_year, compact=False):
+    """Grafico a barre delle citazioni per anno, in SVG incorporato: completo (con valori e anni) o compatto (miniatura)."""
+    top = max(values) or 1
+    w, h, pad_l, pad_b, pad_t = (16 * len(years) + 4, 44, 2, 2, 2) if compact else (560, 190, 8, 28, 22)
+    slot = (w - 2 * pad_l) / len(years)
+    bar = min(10.0 if compact else 44.0, slot * 0.7)
+    bars = ""
+    for i, (y, v) in enumerate(zip(years, values)):
+        bh = (h - pad_b - pad_t) * v / top
+        x = pad_l + i * slot + (slot - bar) / 2
+        partial = " partial" if y == this_year else ""
+        bars += f'<rect class="bar{partial}" x="{x:.1f}" y="{h - pad_b - bh:.1f}" width="{bar:.1f}" height="{max(bh, 0.5):.1f}" rx="{1 if compact else 2}">'
+        bars += f"<title>{y}: {v}</title></rect>" if compact else "</rect>"
+        if not compact:
+            bars += (f'<text class="val" x="{x + bar / 2:.1f}" y="{h - pad_b - bh - 5:.1f}" text-anchor="middle">{v}</text>'
+                     f'<text class="yr" x="{x + bar / 2:.1f}" y="{h - 9}" text-anchor="middle">{y}</text>')
+    summary = "; ".join(f"{y}: {v}" for y, v in zip(years, values))
+    size = f' width="{w}" height="{h}"' if compact else ""
+    return (f'<svg class="cite-chart{" mini" if compact else ""}" viewBox="0 0 {w} {h}"{size} role="img" '
+            f'aria-label="Citations per year. {summary}">{bars}</svg>')
+
+
+def citation_box(meta):
+    """Sezione «Citations» della pagina di un articolo: totale, grafico per anno, percentile e FWCI."""
+    series = citation_series(meta)
+    if not series:
+        return ""
+    entry, years, values, this_year = series
+    facts = citation_facts(entry)
+    note = (f'<p class="cite-note">{html.escape("; ".join(facts))}. ' if facts else '<p class="cite-note">') + (
+        f'Source: OpenAlex, updated {html.escape(CITATIONS.get("_updated", ""))}. {this_year} is a partial year.</p>')
+    return (f'<section class="cite-box"><h2>Citations</h2><p class="cite-total">{entry["count"]} citations in total</p>'
+            f'{citation_svg(years, values, this_year)}{note}</section>')
+
+
+def citation_mini(meta):
+    """Riga bibliometrica dell'elenco delle pubblicazioni: miniatura del grafico, totale, percentile e FWCI."""
+    series = citation_series(meta)
+    if not series:
+        return ""
+    entry, years, values, this_year = series
+    short = []
+    if isinstance(entry.get("percentile"), (int, float)):
+        short.append(f"{ordinal(int(entry['percentile'] * 100))} percentile")
+    if isinstance(entry.get("fwci"), (int, float)):
+        short.append(f"FWCI {entry['fwci']:g}")
+    tip = html.escape("; ".join(citation_facts(entry)) + f". Source: OpenAlex, updated {CITATIONS.get('_updated', '')}.")
+    return (f'<span class="metrics" title="{tip}"><span class="metrics-chart">{citation_svg(years, values, this_year, compact=True)}</span>'
+            f'<span class="metrics-text"><strong>Cited by {entry["count"]}</strong>'
+            f'{"<span>" + " · ".join(short) + "</span>" if short else ""}</span></span>')
+
+
+NEW_PAPER = re.compile(r"^\s*new\s?paper\s*[:\-]?\s*", re.I)  # prefisso dei vecchi titoli degli articoli
+
+
+def list_items(items, limit=None, thumbs=False):
+    """Elenco di pagine; con thumbs=True (elenco delle pubblicazioni) ogni voce ha una miniatura (prima pagina del PDF,
+    immagine della pagina o icona generica), il titolo dell'articolo senza «New paper», gli autori e rivista, anno e DOI."""
     rows = ""
     for meta, _ in items[:limit]:
+        url = f'/{meta["folder"]}/{meta["slug"]}/'
+        if not thumbs:
+            rows += (f'<li><a href="{url}">{html.escape(meta["title"])}</a><span class="muted">{meta.get("date", "")}</span></li>')
+            continue
+        title = meta.get("pub_title") or NEW_PAPER.sub("", meta["title"])
+        authors = f'<span class="authors">{html.escape(meta["authors"])}</span>' if meta.get("authors") else ""
+        cite = ", ".join(x for x in (meta.get("journal", ""), meta.get("pub_year", "")) if x)
+        doi = meta.get("doi", "")
+        doi_link = f'<a class="doi" href="https://doi.org/{html.escape(doi)}">doi:{html.escape(doi)}</a>' if doi else ""
+        cite_line = " · ".join(x for x in (f"<em>{html.escape(cite)}</em>" if cite else "", doi_link) if x)
+        cite_line = f'<span class="cite">{cite_line}</span>' if cite_line else ""
+        image = meta.get("thumb") or meta.get("image", "")  # thumb: prima pagina del PDF, ridotta
+        if not (image and exists(image)):
+            image = "/img/icon-paper.svg"
         rows += (
-            f'<li><a href="/{meta["folder"]}/{meta["slug"]}/">{html.escape(meta["title"])}</a>'
-            f'<span class="muted">{meta.get("date", "")}</span></li>'
+            f'<li class="with-thumb"><a class="thumb" href="{url}" tabindex="-1" aria-hidden="true">'
+            f'<img src="{image}" alt="" loading="lazy" decoding="async"></a>'
+            f'<div class="item-text"><a href="{url}">{html.escape(title)}</a>{authors}{cite_line}{citation_mini(meta)}</div></li>'
         )
-    return f'<ul class="list">{rows}</ul>'
+    return f'<ul class="list{" with-thumbs" if thumbs else ""}">{rows}</ul>'
 
 
 LIVE_TITLE = "LIVE"
 LIVE_INTRO = ("A demonstration of the geoLAB at work: simulated activity of computing machines and studies, "
               "shown as a live dashboard. The data are illustrative.")
+# Testo di presentazione della pagina IRIDE (solo informazioni sul programma, già pubbliche: niente risultati dell'articolo).
+IRIDE_INTRO = (
+    "IRIDE is the Italian national Earth Observation programme, funded by the Recovery and Resilience Plan (PNRR) and "
+    "coordinated by the European Space Agency with the Italian Space Agency (ASI). Its first constellation in operation, "
+    "Hawk for Earth Observation (HEO), carries the MS2 multispectral imager, with 2.5 m visible and near-infrared bands "
+    "designed to match those of Sentinel-2; at full capacity it will include 25 satellites in Sun-synchronous orbit. "
+    "This map shows where and when the HEO scenes published on the ASI MarketPlace were acquired. Each dot is a scene: "
+    "filter by satellite, cloud cover or period, replay the acquisitions over time, and zoom in to see the footprint of a scene."
+)
+# Sottopagine visibili della pagina LIVE (nome, indirizzo, immagine in static/, frase). La pagina IRIDE è riservata e non sta qui.
+LIVE_SUBPAGES = [
+    ("DASHBOARD", "/live/dashboard/", "/img/live/dashboard.svg",
+     "Simulated activity of computing machines and studies at the geoLAB, shown as a live dashboard. The data are illustrative."),
+]
 
 
 def live_texts():
@@ -292,12 +413,13 @@ def build():
     )
     pages_nav = f'<nav class="foot-pages" aria-label="More pages">{pages_nav}</nav>' if pages_nav else ""
 
-    def wrap(title, body, description="", path="/", image=OG_DEFAULT):
-        return page(title, body, description, pages_nav, path, image)
+    def wrap(title, body, description="", path="/", image=OG_DEFAULT, noindex=False):
+        return page(title, body, description, pages_nav, path, image, noindex)
 
     recent_news = [n for n in data["news"] if n[0].get("date", "") >= ARCHIVE_BEFORE]
     archive_news = [n for n in data["news"] if n[0].get("date", "") < ARCHIVE_BEFORE]
     shown = {name: (recent_news if name == "news" else data[name]) for name in SECTIONS}
+    shown["publications"] = [p for p in data["publications"] if p[0].get("listed") != "no"]  # `listed: no`: non è un articolo
 
     home_lists = "".join(
         f'<div id="{name}"><h2><a href="/{name}/">{SECTIONS[name]}</a></h2>{list_items(shown[name], HOME_COUNT)}</div>'
@@ -327,18 +449,39 @@ def build():
             more = f'<p class="more"><a href="/news/archive/">News archive: {len(archive_news)} items before {ARCHIVE_BEFORE[:4]}</a></p>' if archive_news else ""
             body = f'<section><h1 class="section-title">{label}</h1>{list_items(shown[name])}{more}</section>'
         else:
-            body = f'<section><h1 class="section-title">{label}</h1>{list_items(data[name])}</section>'
+            body = f'<section><h1 class="section-title">{label}</h1>{list_items(shown[name] if name == "publications" else data[name], thumbs=(name == "publications"))}</section>'
         write(f"{name}/index.html", wrap(f"{label} | {SITE['name']}", body, path=f"/{name}/"))
-    # Pagina LIVE: la dashboard (static/live/app/index.html, scaricata da tools/fetch_live.py) sta in un iframe
-    # della stessa origine dentro la cornice del sito; lo script ne adatta l'altezza al contenuto.
-    live_body = """
+    # Pagina LIVE: pagina generica (testo in content/live.md) con una scheda per ogni sottopagina visibile.
+    # La dashboard (static/live/app/index.html, scaricata da tools/fetch_live.py) sta in un iframe della stessa
+    # origine dentro la cornice del sito, alla sottopagina /live/dashboard/; lo script ne adatta l'altezza.
+    # La pagina IRIDE NON compare qui: vedi sotto (indirizzo riservato, non collegato da nessuna parte).
+    live_meta, live_text = parse(CONTENT / "live.md")
+    live_cards = "".join(
+        f'<a class="live-card" href="{href}"><span class="live-card-art"><img src="{image}" alt="" loading="lazy"></span>'
+        f'<span class="live-card-body"><span class="live-card-title">{html.escape(name)}</span>'
+        f'<span class="live-card-text">{html.escape(text)}</span></span></a>'
+        for name, href, image, text in LIVE_SUBPAGES
+    )
+    live_home = f"""
 <section class="live">
-  <h1 class="section-title">__LIVE_TITLE__</h1>
-  <p class="sub">__LIVE_INTRO__</p>
+  <h1 class="section-title">{html.escape(live_meta.get("title", "LIVE"))}</h1>
+  <div class="single live-text">{markdown(live_text)}</div>
+  <div class="live-cards">{live_cards}</div>
+</section>
+"""
+    write("live/index.html", wrap(f"LIVE | {SITE['name']}", live_home, live_meta.get("subtitle", ""), "/live/"))
+
+    def live_frame(src, frame_title, noscript_label, tag):
+        """Sottopagina di LIVE: cornice del sito con un iframe della stessa origine che adatta l'altezza al contenuto."""
+        return """
+<section class="live">
+  <p class="crumbs"><a href="/live/">LIVE</a> / __TAG__</p>
+  <h1 class="section-title">__TITLE__</h1>
+  <p class="sub">__INTRO__</p>
   <div class="live-frame">
-    <iframe id="live-app" src="/live/app/" title="The geoLAB at work: live dashboard" loading="eager"></iframe>
+    <iframe id="live-app" src="__SRC__" title="__FRAME_TITLE__" loading="eager"></iframe>
   </div>
-  <noscript><p class="note">JavaScript is needed to show the dashboard inside this page. <a href="/live/app/">Open the dashboard on its own page</a>.</p></noscript>
+  <noscript><p class="note">JavaScript is needed to show this page inside the site frame. <a href="__SRC__">__LABEL__</a>.</p></noscript>
 </section>
 <script>
 (function () {
@@ -355,10 +498,30 @@ def build():
   setInterval(fit, 2500);
 })();
 </script>
-"""
+""".replace("__TAG__", tag).replace("__SRC__", src).replace("__FRAME_TITLE__", html.escape(frame_title)).replace("__LABEL__", noscript_label)
+
     live_title, live_intro = live_texts()
-    live_body = live_body.replace("__LIVE_TITLE__", html.escape(live_title)).replace("__LIVE_INTRO__", html.escape(live_intro))
-    write("live/index.html", wrap(f"LIVE | {SITE['name']}", live_body, live_intro, "/live/"))
+    dash = live_frame("/live/app/", "The geoLAB at work: live dashboard", "Open the dashboard on its own page", "DASHBOARD")
+    dash = dash.replace("__TITLE__", html.escape(live_title)).replace("__INTRO__", html.escape(live_intro))
+    write("live/dashboard/index.html", wrap(f"DASHBOARD | LIVE | {SITE['name']}", dash, live_intro, "/live/dashboard/"))
+
+    # Pagina IRIDE (riservata): esiste solo se la variabile IRIDE_SLUG (secret del repository, mai nel codice) e la copia
+    # scaricata da tools/fetch_live.py (.private/iride/index.html, mai nel repository) sono presenti. Indirizzo
+    # /live/<IRIDE_SLUG>/, non collegato dal sito, con noindex; il repository è pubblico: l'indirizzo non va scritto qui.
+    iride_slug = os.environ.get("IRIDE_SLUG", "").strip()
+    iride_src = ROOT / ".private" / "iride" / "index.html"
+    if iride_slug and iride_src.exists():
+        if not re.fullmatch(r"[a-z0-9]{16,64}", iride_slug):
+            print("Attenzione: IRIDE_SLUG non valido (16-64 caratteri a-z0-9), pagina IRIDE non creata.")
+        else:
+            write(f"live/{iride_slug}/app/index.html", iride_src.read_text(encoding="utf-8"))
+            iride = live_frame(f"/live/{iride_slug}/app/", "IRIDE HEO", "Open the map on its own page", "IRIDE")
+            iride = iride.replace("__TITLE__", "IRIDE HEO").replace("__INTRO__", html.escape(IRIDE_INTRO)).replace('class="sub"', 'class="sub live-intro"', 1)
+            write(f"live/{iride_slug}/index.html",
+                  wrap(f"IRIDE HEO | {SITE['name']}", iride, IRIDE_INTRO.split(". ")[0] + ".", f"/live/{iride_slug}/", noindex=True))
+            print("Pagina IRIDE creata (indirizzo non stampato).")
+    else:
+        print("Pagina IRIDE non creata (IRIDE_SLUG o copia scaricata mancanti).")
     if archive_news:
         body = (f'<section><h1 class="section-title">News archive</h1><p class="sub">News published before {ARCHIVE_BEFORE[:4]}. '
                 f'<a href="/news/">Back to recent news</a></p>{list_items(archive_news)}</section>')
@@ -369,6 +532,7 @@ def build():
             kicker = SECTIONS.get(folder, "").rstrip("s") or ""
             date = meta.get("date", "")
             kicker_text = ", ".join(x for x in (kicker, "" if folder == "pages" else (date if folder != "projects" else meta.get("year", ""))) if x)
+            page_title = meta.get("pub_title") or meta["title"]  # articoli: titolo ufficiale, senza «New paper»
             logo = f'<img class="project-logo" src="{meta["logo"]}" alt="{html.escape(meta["title"])} logo">' if meta.get("logo") else ""
             image = ""
             if folder == "news" and meta.get("image") and exists(meta["image"]):
@@ -378,18 +542,19 @@ def build():
             html_body = f"""
 <article class="single">
   <p class="kicker">{html.escape(kicker_text)}</p>
-  <h1>{html.escape(meta['title'])}</h1>
+  <h1>{html.escape(page_title)}</h1>
   {sub}
   {logo}
   {image}
   {render_body(meta, body)}
   {link}
+  {citation_box(meta) if folder == "publications" else ""}
   {funding_box(meta)}
 </article>"""
             description = meta.get("subtitle") or (snippet(body) if meta.get("format") != "html" else "")
             write(
                 f"{folder}/{meta['slug']}/index.html",
-                wrap(f"{meta['title']} | {SITE['name']}", html_body, description, f"/{folder}/{meta['slug']}/", og_image(meta, meta["slug"], ROOT)),
+                wrap(f"{page_title} | {SITE['name']}", html_body, description, f"/{folder}/{meta['slug']}/", og_image(meta, meta["slug"], ROOT)),
             )
 
     # Reindirizzamenti dai vecchi indirizzi WordPress (redirects.json, prodotto da tools/import_wp.py): GitHub Pages non ha

@@ -5,6 +5,12 @@ format: html
 source: wordpress
 categories: Publications
 image: /media/2018/01/aw-13.png
+alt: First page of the article European Forest Types: toward an automated classification, Annals of Forest Science.
+pub_title: European Forest Types: toward an automated classification
+authors: Giannetti F, Barbati A, Mancini LD, Travaglini D, Bastrup-Birk A, Canullo R, Nocentini S, Chirici G
+journal: Annals of Forest Science
+pub_year: 2017
+doi: 10.1007/s13595-017-0674-6
 ---
 
 Prof. Gherardo Chirici

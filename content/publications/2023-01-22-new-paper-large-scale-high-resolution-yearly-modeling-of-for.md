@@ -5,6 +5,13 @@ format: html
 source: wordpress
 categories: Publications
 image: /media/2023/01/PP_volume_italia_english.png
+alt: Flow diagram of the input data of a forest growing stock volume model: national growing stock map, yield tables, forest disturbances and conversion factors.
+thumb: /img/papers/2023-01-22-new-paper-large-scale-high-resolution-yearly-mode.jpg
+pub_title: Large-scale high-resolution yearly modeling of forest growing stock volume and above-ground carbon pool
+authors: Vangi E, D'Amico G, Francini S, Borghi C, Giannetti F, Corona P, Marchetti M, Travaglini D, Pellis G, Vitullo M, Chirici G
+journal: Environmental Modelling & Software
+pub_year: 2023
+doi: 10.1016/j.envsoft.2022.105580
 ---
 
 <figure class="wp-block-image size-full"><img src="/media/2023/01/PP_volume_italia_english.png" alt="" class="wp-image-1425"/></figure>

@@ -5,6 +5,13 @@ format: html
 source: wordpress
 categories: Publications, Research Field
 image: /media/2021/01/aw-8.png
+alt: First page of the article Near-real time forest change detection using PlanetScope imagery, European Journal of Remote Sensing.
+thumb: /img/papers/2021-01-25-new-paper-is-it-possible-to-map-in-real-time-fore.jpg
+pub_title: Near-real time forest change detection using PlanetScope imagery
+authors: Francini S, McRoberts RE, Giannetti F, Mencucci M, Marchetti M, Scarascia Mugnozza G, Chirici G
+journal: European Journal of Remote Sensing
+pub_year: 2020
+doi: 10.1080/22797254.2020.1806734
 ---
 
 <p>Mapping real-time forest disturbances is a key challenge to combat global deforestation, and to monitoring forest disturbances at sub-annual scales. For this purpose, the new Planetscope nano-satellite constellation is a game changer, with a revisit time of 1 day and a pixel size of 3-m.</p>

@@ -5,6 +5,8 @@ format: html
 source: wordpress
 categories: Publications, Video
 image: /media/2018/01/aw.png
+alt: Logo of the XI National Congress of SISEF, Rome 2017, with the SISEF and FRESh LIFE project logos.
+listed: no
 ---
 
 <p>Last October in Rome, during the XI Congress of SISEF, we had an entire session dedicated to FRESh LIFE project. GeoLAB research group was involved in presenting the last results of the studies related with the project.</p>
