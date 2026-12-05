@@ -361,15 +361,12 @@ IRIDE_INTRO = (
     "https://www.asi.it/scienze-della-terra/iride/</a>. "
     "This map shows where and when the HEO scenes published on the "
     '<a href="https://marketplace.iride.earth/en">ASI MarketPlace</a> were acquired. Each dot is a scene: '
-    "filter by satellite, cloud cover or period, replay the acquisitions over time, and zoom in to see the footprint of a scene."
-)
-IRIDE_INTRO_TEXT = re.sub(r"<[^>]+>", "", IRIDE_INTRO)  # senza collegamenti, per la descrizione della pagina
-# Paragrafo sotto la mappa.
-IRIDE_OUTRO = (
+    "filter by satellite, cloud cover or period, replay the acquisitions over time, and zoom in to see the footprint of a scene. "
     "geoLAB is actively involved in developing methods for ingesting IRIDE data in different pipelines related to forest "
     'and environmental monitoring, for more information on our procedure see <a href="https://doi.org/10.31223/X58G13">'
     "https://doi.org/10.31223/X58G13</a>."
 )
+IRIDE_INTRO_TEXT = re.sub(r"<[^>]+>", "", IRIDE_INTRO)  # senza collegamenti, per la descrizione della pagina
 # Sottopagine visibili della pagina LIVE (nome, indirizzo, immagine in static/, frase). La pagina IRIDE è riservata e non sta qui.
 LIVE_SUBPAGES = [
     ("DASHBOARD", "/live/dashboard/", "/img/live/dashboard.svg",
@@ -527,8 +524,7 @@ def build():
             print("Attenzione: IRIDE_SLUG non valido (16-64 caratteri a-z0-9), pagina IRIDE non creata.")
         else:
             write(f"live/{iride_slug}/app/index.html", iride_src.read_text(encoding="utf-8"))
-            iride = live_frame(f"/live/{iride_slug}/app/", "IRIDE HEO", "Open the map on its own page", "IRIDE",
-                               after='<p class="sub live-intro live-outro">' + IRIDE_OUTRO + "</p>")
+            iride = live_frame(f"/live/{iride_slug}/app/", "IRIDE HEO", "Open the map on its own page", "IRIDE")
             iride = iride.replace("__TITLE__", "IRIDE HEO").replace("__INTRO__", IRIDE_INTRO).replace('class="sub"', 'class="sub live-intro"', 1)
             write(f"live/{iride_slug}/index.html",
                   wrap(f"IRIDE HEO | {SITE['name']}", iride, IRIDE_INTRO_TEXT.split(". ")[0] + ".", f"/live/{iride_slug}/", noindex=True))
