@@ -6,6 +6,7 @@ source: wordpress
 categories: Publications
 image: /media/2019/03/aw-10.png
 alt: First page of the article A climate-sensitive forest model for assessing impacts of forest management in Europe, Environmental Modelling & Software.
+thumb: /img/papers/2019-03-02-a-climate-sensitive-forest-model-for-assessing-im.jpg
 pub_title: A climate-sensitive forest model for assessing impacts of forest management in Europe
 authors: Härkönen S, Neumann M, Mues V, Berninger F, Bronisz K, Cardellini G, Chirici G, Hasenauer H, Koehl M, Lang M, Merganicova K, Mohren F, Moiseyev A, Moreno A, Mura M, Muys B, Olschofsky K, Del Perugia B, Rørstad PK, Solberg B, Thivolle-Cazat A, Trotsiuk V, Mäkelä A
 journal: Environmental Modelling & Software
