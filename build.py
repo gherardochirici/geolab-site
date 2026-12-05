@@ -231,14 +231,23 @@ def tile(meta):
     )
 
 
-def list_items(items, limit=None):
+def list_items(items, limit=None, thumbs=False):
+    """Elenco di pagine; con thumbs=True ogni voce ha una miniatura (immagine della pagina o icona generica)."""
     rows = ""
     for meta, _ in items[:limit]:
+        url = f'/{meta["folder"]}/{meta["slug"]}/'
+        link = f'<a href="{url}">{html.escape(meta["title"])}</a><span class="muted">{meta.get("date", "")}</span>'
+        if not thumbs:
+            rows += f"<li>{link}</li>"
+            continue
+        image = meta.get("image", "")
+        if not (image and exists(image)):
+            image = "/img/icon-paper.svg"
         rows += (
-            f'<li><a href="/{meta["folder"]}/{meta["slug"]}/">{html.escape(meta["title"])}</a>'
-            f'<span class="muted">{meta.get("date", "")}</span></li>'
+            f'<li class="with-thumb"><a class="thumb" href="{url}" tabindex="-1" aria-hidden="true">'
+            f'<img src="{image}" alt="" loading="lazy" decoding="async"></a><div class="item-text">{link}</div></li>'
         )
-    return f'<ul class="list">{rows}</ul>'
+    return f'<ul class="list{" with-thumbs" if thumbs else ""}">{rows}</ul>'
 
 
 LIVE_TITLE = "LIVE"
@@ -342,7 +351,7 @@ def build():
             more = f'<p class="more"><a href="/news/archive/">News archive: {len(archive_news)} items before {ARCHIVE_BEFORE[:4]}</a></p>' if archive_news else ""
             body = f'<section><h1 class="section-title">{label}</h1>{list_items(shown[name])}{more}</section>'
         else:
-            body = f'<section><h1 class="section-title">{label}</h1>{list_items(data[name])}</section>'
+            body = f'<section><h1 class="section-title">{label}</h1>{list_items(data[name], thumbs=(name == "publications"))}</section>'
         write(f"{name}/index.html", wrap(f"{label} | {SITE['name']}", body, path=f"/{name}/"))
     # Pagina LIVE: pagina generica (testo in content/live.md) con una scheda per ogni sottopagina visibile.
     # La dashboard (static/live/app/index.html, scaricata da tools/fetch_live.py) sta in un iframe della stessa
