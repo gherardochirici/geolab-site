@@ -47,6 +47,24 @@ Il nome del file è l'indirizzo: `content/news/2026-11-20-titolo-breve.md` diven
 
 **Contenuti importati dal vecchio sito** (`source: wordpress` nell'intestazione): si possono modificare, ma cambia prima `source: wordpress` in `source: wordpress-edited`, altrimenti una futura importazione li sovrascrive.
 
+**Pubblicazioni (articoli scientifici)**: ogni articolo del laboratorio ha un file in `content/publications/`. L'elenco `/publications/` e la pagina dell'articolo mostrano titolo, autori, rivista, anno, DOI, miniatura e statistiche di citazione, ma solo se l'intestazione li contiene. Per un articolo nuovo compila sempre:
+
+```
+title: Titolo della pagina
+doi: 10.xxxx/yyyy                  (solo il DOI, senza https://doi.org/)
+pub_title: Titolo ufficiale dell'articolo   (senza "New paper:"; è quello mostrato nell'elenco e come titolo della pagina)
+authors: Cognome I, Cognome I, ...      (iniziali senza punti, tutti gli autori)
+journal: Nome della rivista
+pub_year: 2026                          (anno di pubblicazione dell'articolo, non della news)
+image: /media/AAAA/MM/immagine.jpg
+alt: Descrizione dell'immagine in inglese
+thumb: /img/papers/nome-del-file.jpg    (facoltativo: prima pagina del PDF, larghezza 240 px, JPEG, in static/img/papers/)
+```
+
+Autori, rivista, anno e DOI si prendono dalla pagina dell'editore o dalla libreria Zotero del laboratorio; non inventarli. La miniatura si ricava dalla prima pagina del PDF (solo se hai il diritto di mostrarla: preferisci gli articoli ad accesso aperto). Le pagine che non sono articoli (sessioni di congresso, annunci, poster) vanno nella cartella ma con `listed: no`: restano online e non compaiono nell'elenco. Le **citazioni** (totale, grafico per anno, percentile) non si scrivono a mano: `tools/fetch_citations.py` le legge da OpenAlex a ogni costruzione del sito (7, 13 e 19, ora italiana) a partire dal `doi:`. Senza `doi:` l'articolo non ha statistiche.
+
+**Pagina LIVE** (`/live/`): il testo sta in `content/live.md`; le sottopagine visibili sono nell'elenco `LIVE_SUBPAGES` di `build.py` (nome, indirizzo, immagine in `static/img/live/`, frase). DASHBOARD sta in `/live/dashboard/`. La pagina IRIDE HEO è **riservata**: non va mai collegata da LIVE, dal menu o da altre pagine, e il suo indirizzo (`IRIDE_SLUG`) e il link di download (`IRIDE_URL`) sono secret del repository: non scriverli mai in un file, nella descrizione di una pull request o in un commento, perché il repository è pubblico.
+
 ## Immagini
 
 - Salvale in `docs/media/AAAA/MM/nome-chiaro.jpg`, lato lungo massimo 1600 px (poi `python tools/optimize_media.py` le comprime), e citale con `/media/AAAA/MM/nome-chiaro.jpg`.
