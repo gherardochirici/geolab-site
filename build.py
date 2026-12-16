@@ -60,36 +60,86 @@ def xmas_year(today=None):
 
 
 # Neve leggera: un canvas fisso e trasparente, senza interazione; non parte se il browser chiede meno animazioni,
-# si ferma quando la scheda non e' visibile e usa meno fiocchi sugli schermi piccoli.
+# si ferma quando la scheda non e' visibile e usa meno fiocchi sugli schermi piccoli. I fiocchi si posano sul bordo
+# alto di riquadri, immagini e piè di pagina (SURF) e formano piccoli cumuli (max 7 px) che non coprono il testo.
 XMAS_SNOW = """<canvas id="snow" aria-hidden="true"></canvas>
 <script>
 (function () {
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
-  var c = document.getElementById("snow"), g = c.getContext("2d"), w = 0, h = 0, flakes = [], run = true;
+  var SURF = ".tile-art, .hero img, .live-card, .foot", CAP = 7, STEP = 2;
+  var KERN = [0.2, 0.45, 0.8, 0.45, 0.2];
+  var c = document.getElementById("snow"), g = c.getContext("2d"), w = 0, h = 0, flakes = [], run = true, surfaces = [];
   function size() {
     w = c.width = window.innerWidth; h = c.height = window.innerHeight;
     var n = Math.max(18, Math.min(70, Math.round(w / 22)));
     while (flakes.length < n) { flakes.push(make(true)); }
     flakes.length = n;
+    scan();
   }
   function make(any) {
     return { x: Math.random() * w, y: any ? Math.random() * h : -8, r: 0.8 + Math.random() * 2.2,
              v: 0.35 + Math.random() * 0.9, d: Math.random() * 6.28, a: 0.35 + Math.random() * 0.5 };
   }
+  function scan() {
+    var els = document.querySelectorAll(SURF), out = [], i, j, r, n, old;
+    for (i = 0; i < els.length; i++) {
+      r = els[i].getBoundingClientRect();
+      if (r.width < 40 || r.height < 20) { continue; }
+      n = Math.ceil(r.width / STEP); old = null;
+      for (j = 0; j < surfaces.length; j++) { if (surfaces[j].el === els[i] && surfaces[j].n === n) { old = surfaces[j]; break; } }
+      out.push({ el: els[i], x: r.left + window.pageXOffset, y: r.top + window.pageYOffset, w: r.width, n: n,
+                 pile: old ? old.pile : new Float32Array(n) });
+    }
+    surfaces = out;
+  }
+  function land(f, px, py, sy) {
+    for (var i = 0; i < surfaces.length; i++) {
+      var s = surfaces[i];
+      if (px < s.x || px > s.x + s.w) { continue; }
+      var k = Math.floor((px - s.x) / STEP), top = s.y - s.pile[k];
+      if (py >= top && py - f.v < top + 1) {
+        if (s.pile[k] < CAP) {
+          for (var q = -2; q <= 2; q++) {
+            if (k + q >= 0 && k + q < s.n && s.pile[k + q] < CAP) { s.pile[k + q] += KERN[q + 2]; }
+          }
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+  function draw(sy) {
+    g.globalAlpha = 1; g.fillStyle = "#d3e4f4"; g.strokeStyle = "#fff"; g.lineWidth = 1.3; g.lineJoin = "round";
+    for (var i = 0; i < surfaces.length; i++) {
+      var s = surfaces[i], y0 = s.y - sy;
+      if (y0 < -20 || y0 > h + 20) { continue; }
+      g.beginPath(); g.moveTo(s.x, y0 + 1);
+      for (var k = 0; k < s.n; k++) { g.lineTo(s.x + k * STEP, y0 - s.pile[k]); }
+      g.lineTo(s.x + s.w, y0 + 1); g.fill();
+      g.beginPath(); g.moveTo(s.x, y0 - s.pile[0]);
+      for (k = 1; k < s.n; k++) { g.lineTo(s.x + k * STEP, y0 - s.pile[k]); }
+      g.stroke();
+    }
+  }
   function tick() {
     if (run) {
       g.clearRect(0, 0, w, h);
+      var sy = window.pageYOffset, sx = window.pageXOffset;
       for (var i = 0; i < flakes.length; i++) {
         var f = flakes[i];
         f.y += f.v; f.d += 0.012; f.x += Math.sin(f.d) * 0.4;
-        if (f.y > h + 8) { flakes[i] = make(false); continue; }
-        g.globalAlpha = f.a; g.fillStyle = "#fff"; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.2832); g.fill();
+        if (f.y > h + 8 || (f.r < 2.4 && land(f, f.x + sx, f.y + sy, sy))) { flakes[i] = make(false); continue; }
+        g.globalAlpha = f.a; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.2832); g.fill();
       }
+      draw(sy);
     }
     window.requestAnimationFrame(tick);
   }
   document.addEventListener("visibilitychange", function () { run = !document.hidden; });
   window.addEventListener("resize", size);
+  window.addEventListener("load", function () { setTimeout(scan, 400); });
+  setInterval(scan, 2000);
+  g.fillStyle = "#fff";
   size(); tick();
 })();
 </script>
