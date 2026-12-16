@@ -71,7 +71,7 @@ XMAS_SNOW = """<canvas id="snow" aria-hidden="true"></canvas>
   var c = document.getElementById("snow"), g = c.getContext("2d"), w = 0, h = 0, flakes = [], run = true, surfaces = [];
   function size() {
     w = c.width = window.innerWidth; h = c.height = window.innerHeight;
-    var n = Math.max(14, Math.min(52, Math.round(w / 30)));
+    var n = Math.max(14, Math.min(55, Math.round(w / 24)));
     while (flakes.length < n) { flakes.push(make(true)); }
     flakes.length = n;
     scan();
