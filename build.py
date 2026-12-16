@@ -6,6 +6,7 @@ Nessuna dipendenza esterna (solo libreria standard).
 Cartelle di content/: projects, research, publications, news, courses, pages, people (+ about.md).
 Un file con `format: html` nell'intestazione ha il corpo già in HTML (contenuti importati da WordPress).
 """
+import datetime
 import html
 import json
 import os
@@ -42,6 +43,107 @@ SECTIONS = {
 }
 HOME_LIST = ("news", "publications")  # elenchi mostrati nella home, con questo numero di voci
 HOME_COUNT = 6
+
+# Decorazioni natalizie: si accendono da sole dal 1 dicembre al 6 gennaio (il sito si ricostruisce 3 volte al giorno,
+# quindi a gennaio spariscono senza interventi). Per provarle fuori stagione: variabile XMAS=1 (o XMAS=0 per spegnerle).
+def xmas_on(today=None):
+    forced = os.environ.get("XMAS", "").strip()
+    if forced in ("0", "1"):
+        return forced == "1"
+    d = today or datetime.date.today()
+    return d.month == 12 or (d.month == 1 and d.day <= 6)
+
+
+def xmas_year(today=None):
+    d = today or datetime.date.today()
+    return d.year + 1 if d.month == 12 else d.year
+
+
+# Neve leggera: un canvas fisso e trasparente, senza interazione; non parte se il browser chiede meno animazioni,
+# si ferma quando la scheda non e' visibile e usa meno fiocchi sugli schermi piccoli. I fiocchi si posano sul bordo
+# alto di riquadri, immagini e piè di pagina (SURF) e formano piccoli cumuli (max 7 px) che non coprono il testo.
+XMAS_SNOW = """<canvas id="snow" aria-hidden="true"></canvas>
+<script>
+(function () {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+  var SURF = ".tile-art, .hero img, .live-card, .foot", CAP = 7, STEP = 2;
+  var KERN = [0.2, 0.45, 0.8, 0.45, 0.2];
+  var c = document.getElementById("snow"), g = c.getContext("2d"), w = 0, h = 0, flakes = [], run = true, surfaces = [];
+  function size() {
+    w = c.width = window.innerWidth; h = c.height = window.innerHeight;
+    var n = Math.max(14, Math.min(55, Math.round(w / 24)));
+    while (flakes.length < n) { flakes.push(make(true)); }
+    flakes.length = n;
+    scan();
+  }
+  function make(any) {
+    return { x: Math.random() * w, y: any ? Math.random() * h : -8, r: 0.75 + Math.random() * 2.0,
+             v: 0.35 + Math.random() * 0.9, d: Math.random() * 6.28, a: 0.32 + Math.random() * 0.47 };
+  }
+  function scan() {
+    var els = document.querySelectorAll(SURF), out = [], i, j, r, n, old;
+    for (i = 0; i < els.length; i++) {
+      r = els[i].getBoundingClientRect();
+      if (r.width < 40 || r.height < 20) { continue; }
+      n = Math.ceil(r.width / STEP); old = null;
+      for (j = 0; j < surfaces.length; j++) { if (surfaces[j].el === els[i] && surfaces[j].n === n) { old = surfaces[j]; break; } }
+      out.push({ el: els[i], x: r.left + window.pageXOffset, y: r.top + window.pageYOffset, w: r.width, n: n,
+                 pile: old ? old.pile : new Float32Array(n) });
+    }
+    surfaces = out;
+  }
+  function land(f, px, py, sy) {
+    for (var i = 0; i < surfaces.length; i++) {
+      var s = surfaces[i];
+      if (px < s.x || px > s.x + s.w) { continue; }
+      var k = Math.floor((px - s.x) / STEP), top = s.y - s.pile[k];
+      if (py >= top && py - f.v < top + 1) {
+        if (s.pile[k] < CAP) {
+          for (var q = -2; q <= 2; q++) {
+            if (k + q >= 0 && k + q < s.n && s.pile[k + q] < CAP) { s.pile[k + q] += KERN[q + 2]; }
+          }
+        }
+        return true;
+      }
+    }
+    return false;
+  }
+  function draw(sy) {
+    g.globalAlpha = 1; g.fillStyle = "#d3e4f4"; g.strokeStyle = "#fff"; g.lineWidth = 1.3; g.lineJoin = "round";
+    for (var i = 0; i < surfaces.length; i++) {
+      var s = surfaces[i], y0 = s.y - sy;
+      if (y0 < -20 || y0 > h + 20) { continue; }
+      g.beginPath(); g.moveTo(s.x, y0 + 1);
+      for (var k = 0; k < s.n; k++) { g.lineTo(s.x + k * STEP, y0 - s.pile[k]); }
+      g.lineTo(s.x + s.w, y0 + 1); g.fill();
+      g.beginPath(); g.moveTo(s.x, y0 - s.pile[0]);
+      for (k = 1; k < s.n; k++) { g.lineTo(s.x + k * STEP, y0 - s.pile[k]); }
+      g.stroke();
+    }
+  }
+  function tick() {
+    if (run) {
+      g.clearRect(0, 0, w, h);
+      var sy = window.pageYOffset, sx = window.pageXOffset;
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.v; f.d += 0.012; f.x += Math.sin(f.d) * 0.4;
+        if (f.y > h + 8 || (f.r < 2.4 && land(f, f.x + sx, f.y + sy, sy))) { flakes[i] = make(false); continue; }
+        g.globalAlpha = f.a; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.2832); g.fill();
+      }
+      draw(sy);
+    }
+    window.requestAnimationFrame(tick);
+  }
+  document.addEventListener("visibilitychange", function () { run = !document.hidden; });
+  window.addEventListener("resize", size);
+  window.addEventListener("load", function () { setTimeout(scan, 400); });
+  setInterval(scan, 2000);
+  g.fillStyle = "#fff";
+  size(); tick();
+})();
+</script>
+"""
 SITE_BASE = os.environ.get("SITE_BASE", "").rstrip("/")  # es. /geolab-site; vuoto se il sito sta alla radice del dominio
 ARCHIVE_BEFORE = "2025-01-01"  # le news precedenti vanno nella pagina "News archive"
 
@@ -134,6 +236,9 @@ def page(title, body, description="", nav_extra="", path="/", image=OG_DEFAULT, 
         '<meta name="twitter:card" content="summary_large_image">'
     )
     nav = "".join(f'<a href="/{key}/">{label}</a>' for key, label in SECTIONS.items())
+    xmas = xmas_on() and not path.startswith("/live/")   # niente neve sopra le pagine LIVE (mappe e dashboard)
+    xmas_class = ' class="xmas"' if xmas else ""
+    xmas_snow = XMAS_SNOW if xmas else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -145,8 +250,8 @@ def page(title, body, description="", nav_extra="", path="/", image=OG_DEFAULT, 
 <link rel="icon" type="image/png" href="/img/logo/favicon-64.png">
 <link rel="stylesheet" href="/css/site.css">
 </head>
-<body>
-<header class="top">
+<body{xmas_class}>
+{xmas_snow}<header class="top">
   <a class="brand" href="/"><img src="/img/logo/geolab-logo.png" alt="{SITE['name']}"><span class="brand-tag">{SITE['tagline']}</span></a>
   <nav aria-label="Main">
     {nav}
@@ -437,9 +542,11 @@ def build():
         f'<div id="{name}"><h2><a href="/{name}/">{SECTIONS[name]}</a></h2>{list_items(shown[name], HOME_COUNT)}</div>'
         for name in HOME_LIST
     )
+    greeting = f'<p class="greeting">Season’s greetings from the geoLAB, and best wishes for {xmas_year()}.</p>' if xmas_on() else ""
     home = f"""
 <section class="intro">
   <p class="lead-tag">The Laboratory of Forest Geomatics at the University of Florence. Earth observation, modelling and geomatics for sustainable forest management.</p>
+  {greeting}
   <div class="cols">{''.join(f'<div>{c}</div>' for c in intro)}</div>
 </section>
 <section id="projects">
