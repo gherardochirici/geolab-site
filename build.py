@@ -71,14 +71,14 @@ XMAS_SNOW = """<canvas id="snow" aria-hidden="true"></canvas>
   var c = document.getElementById("snow"), g = c.getContext("2d"), w = 0, h = 0, flakes = [], run = true, surfaces = [];
   function size() {
     w = c.width = window.innerWidth; h = c.height = window.innerHeight;
-    var n = Math.max(18, Math.min(70, Math.round(w / 22)));
+    var n = Math.max(10, Math.min(36, Math.round(w / 40)));
     while (flakes.length < n) { flakes.push(make(true)); }
     flakes.length = n;
     scan();
   }
   function make(any) {
-    return { x: Math.random() * w, y: any ? Math.random() * h : -8, r: 0.8 + Math.random() * 2.2,
-             v: 0.35 + Math.random() * 0.9, d: Math.random() * 6.28, a: 0.35 + Math.random() * 0.5 };
+    return { x: Math.random() * w, y: any ? Math.random() * h : -8, r: 0.7 + Math.random() * 1.7,
+             v: 0.35 + Math.random() * 0.9, d: Math.random() * 6.28, a: 0.3 + Math.random() * 0.45 };
   }
   function scan() {
     var els = document.querySelectorAll(SURF), out = [], i, j, r, n, old;
