@@ -6,6 +6,7 @@ Nessuna dipendenza esterna (solo libreria standard).
 Cartelle di content/: projects, research, publications, news, courses, pages, people (+ about.md).
 Un file con `format: html` nell'intestazione ha il corpo già in HTML (contenuti importati da WordPress).
 """
+import datetime
 import html
 import json
 import os
@@ -42,6 +43,57 @@ SECTIONS = {
 }
 HOME_LIST = ("news", "publications")  # elenchi mostrati nella home, con questo numero di voci
 HOME_COUNT = 6
+
+# Decorazioni natalizie: si accendono da sole dal 1 dicembre al 6 gennaio (il sito si ricostruisce 3 volte al giorno,
+# quindi a gennaio spariscono senza interventi). Per provarle fuori stagione: variabile XMAS=1 (o XMAS=0 per spegnerle).
+def xmas_on(today=None):
+    forced = os.environ.get("XMAS", "").strip()
+    if forced in ("0", "1"):
+        return forced == "1"
+    d = today or datetime.date.today()
+    return d.month == 12 or (d.month == 1 and d.day <= 6)
+
+
+def xmas_year(today=None):
+    d = today or datetime.date.today()
+    return d.year + 1 if d.month == 12 else d.year
+
+
+# Neve leggera: un canvas fisso e trasparente, senza interazione; non parte se il browser chiede meno animazioni,
+# si ferma quando la scheda non e' visibile e usa meno fiocchi sugli schermi piccoli.
+XMAS_SNOW = """<canvas id="snow" aria-hidden="true"></canvas>
+<script>
+(function () {
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
+  var c = document.getElementById("snow"), g = c.getContext("2d"), w = 0, h = 0, flakes = [], run = true;
+  function size() {
+    w = c.width = window.innerWidth; h = c.height = window.innerHeight;
+    var n = Math.max(18, Math.min(70, Math.round(w / 22)));
+    while (flakes.length < n) { flakes.push(make(true)); }
+    flakes.length = n;
+  }
+  function make(any) {
+    return { x: Math.random() * w, y: any ? Math.random() * h : -8, r: 0.8 + Math.random() * 2.2,
+             v: 0.35 + Math.random() * 0.9, d: Math.random() * 6.28, a: 0.35 + Math.random() * 0.5 };
+  }
+  function tick() {
+    if (run) {
+      g.clearRect(0, 0, w, h);
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.v; f.d += 0.012; f.x += Math.sin(f.d) * 0.4;
+        if (f.y > h + 8) { flakes[i] = make(false); continue; }
+        g.globalAlpha = f.a; g.fillStyle = "#fff"; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.2832); g.fill();
+      }
+    }
+    window.requestAnimationFrame(tick);
+  }
+  document.addEventListener("visibilitychange", function () { run = !document.hidden; });
+  window.addEventListener("resize", size);
+  size(); tick();
+})();
+</script>
+"""
 SITE_BASE = os.environ.get("SITE_BASE", "").rstrip("/")  # es. /geolab-site; vuoto se il sito sta alla radice del dominio
 ARCHIVE_BEFORE = "2025-01-01"  # le news precedenti vanno nella pagina "News archive"
 
@@ -134,6 +186,9 @@ def page(title, body, description="", nav_extra="", path="/", image=OG_DEFAULT, 
         '<meta name="twitter:card" content="summary_large_image">'
     )
     nav = "".join(f'<a href="/{key}/">{label}</a>' for key, label in SECTIONS.items())
+    xmas = xmas_on() and not path.startswith("/live/")   # niente neve sopra le pagine LIVE (mappe e dashboard)
+    xmas_class = ' class="xmas"' if xmas else ""
+    xmas_snow = XMAS_SNOW if xmas else ""
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -145,8 +200,8 @@ def page(title, body, description="", nav_extra="", path="/", image=OG_DEFAULT, 
 <link rel="icon" type="image/png" href="/img/logo/favicon-64.png">
 <link rel="stylesheet" href="/css/site.css">
 </head>
-<body>
-<header class="top">
+<body{xmas_class}>
+{xmas_snow}<header class="top">
   <a class="brand" href="/"><img src="/img/logo/geolab-logo.png" alt="{SITE['name']}"><span class="brand-tag">{SITE['tagline']}</span></a>
   <nav aria-label="Main">
     {nav}
@@ -437,9 +492,11 @@ def build():
         f'<div id="{name}"><h2><a href="/{name}/">{SECTIONS[name]}</a></h2>{list_items(shown[name], HOME_COUNT)}</div>'
         for name in HOME_LIST
     )
+    greeting = f'<p class="greeting">Season’s greetings from the geoLAB, and best wishes for {xmas_year()}.</p>' if xmas_on() else ""
     home = f"""
 <section class="intro">
   <p class="lead-tag">The Laboratory of Forest Geomatics at the University of Florence. Earth observation, modelling and geomatics for sustainable forest management.</p>
+  {greeting}
   <div class="cols">{''.join(f'<div>{c}</div>' for c in intro)}</div>
 </section>
 <section id="projects">
