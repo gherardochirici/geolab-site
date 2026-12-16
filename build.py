@@ -362,6 +362,10 @@ IRIDE_INTRO = (
     "This map shows where and when the HEO scenes published on the "
     '<a href="https://marketplace.iride.earth/en">ASI MarketPlace</a> were acquired. Each dot is a scene: '
     "filter by satellite, cloud cover or period, replay the acquisitions over time, and zoom in to see the footprint of a scene. "
+    "The cloud cover percentage is not an official figure: it is the result of a quick preliminary assessment that tends to "
+    "underestimate the actual cloud cover under normal conditions (and does not account for cloud shadows), while it tends to "
+    "strongly overestimate cloud cover in the presence of snow. A new version of the algorithm for detecting clouds and cloud "
+    "shadows is under development. "
     "geoLAB is actively involved in developing methods for ingesting IRIDE data in different pipelines related to forest "
     'and environmental monitoring, for more information on our procedure see <a href="https://doi.org/10.31223/X58G13">'
     "https://doi.org/10.31223/X58G13</a>."
