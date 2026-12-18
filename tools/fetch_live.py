@@ -1,12 +1,11 @@
 """Scarica le pagine LIVE da link riservati e le mette dove build.py le cerca.
 
 Uso (solo nel workflow, prima di build.py):
-    LIVE_DASHBOARD_URL=<link> IRIDE_URL=<link> python -I tools/fetch_live.py
+    LIVE_DASHBOARD_URL=<link> python -I tools/fetch_live.py
 
-Due pagine, ciascuna con il proprio link in un secret del repository (mai nel codice, mai stampato):
-- dashboard  (LIVE_DASHBOARD_URL) -> static/live/app/index.html (nel repository, resta come copia di riserva);
-- IRIDE      (IRIDE_URL)          -> .private/iride/index.html (fuori dal repository, che è pubblico: la copia di
-  riserva è la cache di GitHub Actions, vedi pages.yml).
+Una pagina, con il proprio link in un secret del repository (mai nel codice, mai stampato):
+- dashboard  (LIVE_DASHBOARD_URL) -> static/live/app/index.html (nel repository, resta come copia di riserva).
+La pagina IRIDE è stata ritirata e non viene più scaricata.
 Se la variabile manca, se il download fallisce o se il file non supera i controlli, NON si scrive nulla: resta la
 copia precedente e lo script esce con 0 (il sito si pubblica comunque), stampando un avviso. Solo libreria standard.
 """
@@ -31,15 +30,6 @@ PAGES = (
         "min": 100_000, "max": 600_000,
         "forbidden": FORBIDDEN,
         "required": (),
-    },
-    {
-        "name": "IRIDE page",
-        "env": "IRIDE_URL",
-        "target": ROOT / ".private" / "iride" / "index.html",
-        "title": "IRIDE scene map",
-        "min": 500_000, "max": 8_000_000,  # oggi circa 3,4 MB (miniature incluse)
-        "forbidden": FORBIDDEN + ("file://", "l:/", "name_check", "dashboard.html"),
-        "required": ('<meta name="robots" content="noindex',),  # la pagina deve dichiarare noindex
     },
 )
 
