@@ -455,28 +455,7 @@ def list_items(items, limit=None, thumbs=False):
 LIVE_TITLE = "LIVE"
 LIVE_INTRO = ("A demonstration of the geoLAB at work: simulated activity of computing machines and studies, "
               "shown as a live dashboard. The data are illustrative.")
-# Testo di presentazione della pagina IRIDE (solo informazioni sul programma, già pubbliche: niente risultati dell'articolo).
-# Sono frammenti HTML scritti qui (non vengono dall'esterno): i collegamenti sono quelli ufficiali del programma.
-IRIDE_INTRO = (
-    "IRIDE is the Italian national Earth Observation programme, funded by the Recovery and Resilience Plan (PNRR) and "
-    "coordinated by the European Space Agency with the Italian Space Agency (ASI). Its first constellation in operation, "
-    "Hawk for Earth Observation (HEO), carries the MS2 multispectral imager, with 2.5 m visible and near-infrared bands "
-    "designed to match those of Sentinel-2; at full capacity it will include 25 satellites in Sun-synchronous orbit. "
-    'For more information on the IRIDE project visit <a href="https://www.asi.it/scienze-della-terra/iride/">'
-    "https://www.asi.it/scienze-della-terra/iride/</a>. "
-    "This map shows where and when the HEO scenes published on the "
-    '<a href="https://marketplace.iride.earth/en">ASI MarketPlace</a> were acquired. Each dot is a scene: '
-    "filter by satellite, cloud cover or period, replay the acquisitions over time, and zoom in to see the footprint of a scene. "
-    "The cloud cover percentage is not an official figure: it is the result of a quick preliminary assessment that tends to "
-    "underestimate the actual cloud cover under normal conditions (and does not account for cloud shadows), while it tends to "
-    "strongly overestimate cloud cover in the presence of snow. A new version of the algorithm for detecting clouds and cloud "
-    "shadows is under development. "
-    "geoLAB is actively involved in developing methods for ingesting IRIDE data in different pipelines related to forest "
-    'and environmental monitoring, for more information on our procedure see <a href="https://doi.org/10.31223/X58G13">'
-    "https://doi.org/10.31223/X58G13</a>."
-)
-IRIDE_INTRO_TEXT = re.sub(r"<[^>]+>", "", IRIDE_INTRO)  # senza collegamenti, per la descrizione della pagina
-# Sottopagine visibili della pagina LIVE (nome, indirizzo, immagine in static/, frase). La pagina IRIDE è riservata e non sta qui.
+# Sottopagine visibili della pagina LIVE (nome, indirizzo, immagine in static/, frase). La pagina IRIDE è stata ritirata.
 LIVE_SUBPAGES = [
     ("DASHBOARD", "/live/dashboard/", "/img/live/dashboard.svg",
      "Simulated activity of computing machines and studies at the geoLAB, shown as a live dashboard. The data are illustrative."),
@@ -573,7 +552,6 @@ def build():
     # Pagina LIVE: pagina generica (testo in content/live.md) con una scheda per ogni sottopagina visibile.
     # La dashboard (static/live/app/index.html, scaricata da tools/fetch_live.py) sta in un iframe della stessa
     # origine dentro la cornice del sito, alla sottopagina /live/dashboard/; lo script ne adatta l'altezza.
-    # La pagina IRIDE NON compare qui: vedi sotto (indirizzo riservato, non collegato da nessuna parte).
     live_meta, live_text = parse(CONTENT / "live.md")
     live_cards = "".join(
         f'<a class="live-card" href="{href}"><span class="live-card-art"><img src="{image}" alt="" loading="lazy"></span>'
@@ -625,23 +603,7 @@ def build():
     dash = dash.replace("__TITLE__", html.escape(live_title)).replace("__INTRO__", html.escape(live_intro))
     write("live/dashboard/index.html", wrap(f"DASHBOARD | LIVE | {SITE['name']}", dash, live_intro, "/live/dashboard/"))
 
-    # Pagina IRIDE (riservata): esiste solo se la variabile IRIDE_SLUG (secret del repository, mai nel codice) e la copia
-    # scaricata da tools/fetch_live.py (.private/iride/index.html, mai nel repository) sono presenti. Indirizzo
-    # /live/<IRIDE_SLUG>/, non collegato dal sito, con noindex; il repository è pubblico: l'indirizzo non va scritto qui.
-    iride_slug = os.environ.get("IRIDE_SLUG", "").strip()
-    iride_src = ROOT / ".private" / "iride" / "index.html"
-    if iride_slug and iride_src.exists():
-        if not re.fullmatch(r"[a-z0-9]{16,64}", iride_slug):
-            print("Attenzione: IRIDE_SLUG non valido (16-64 caratteri a-z0-9), pagina IRIDE non creata.")
-        else:
-            write(f"live/{iride_slug}/app/index.html", iride_src.read_text(encoding="utf-8"))
-            iride = live_frame(f"/live/{iride_slug}/app/", "IRIDE HEO", "Open the map on its own page", "IRIDE")
-            iride = iride.replace("__TITLE__", "IRIDE HEO").replace("__INTRO__", IRIDE_INTRO).replace('class="sub"', 'class="sub live-intro"', 1)
-            write(f"live/{iride_slug}/index.html",
-                  wrap(f"IRIDE HEO | {SITE['name']}", iride, IRIDE_INTRO_TEXT.split(". ")[0] + ".", f"/live/{iride_slug}/", noindex=True))
-            print("Pagina IRIDE creata (indirizzo non stampato).")
-    else:
-        print("Pagina IRIDE non creata (IRIDE_SLUG o copia scaricata mancanti).")
+    # La pagina IRIDE è stata ritirata (richiesta ASI): il sito non la crea più, qualunque secret o copia in cache esista.
     if archive_news:
         body = (f'<section><h1 class="section-title">News archive</h1><p class="sub">News published before {ARCHIVE_BEFORE[:4]}. '
                 f'<a href="/news/">Back to recent news</a></p>{list_items(archive_news)}</section>')
