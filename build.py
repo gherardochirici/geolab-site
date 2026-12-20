@@ -425,6 +425,16 @@ def citation_mini(meta):
 NEW_PAPER = re.compile(r"^\s*new\s?paper\s*[:\-]?\s*", re.I)  # prefisso dei vecchi titoli degli articoli
 
 
+def sort_by_fwci(items):
+    """Elenco delle pubblicazioni dal FWCI più alto al più basso (OpenAlex); senza valore in fondo. A parità resta l'ordine
+    di arrivo (le pubblicazioni più recenti per prime)."""
+    def fwci(meta):
+        entry = CITATIONS.get(meta.get("doi", "").lower()) or {}
+        value = entry.get("fwci")
+        return value if isinstance(value, (int, float)) else None
+    return sorted(items, key=lambda p: (fwci(p[0]) is None, -(fwci(p[0]) or 0)))
+
+
 def list_items(items, limit=None, thumbs=False):
     """Elenco di pagine; con thumbs=True (elenco delle pubblicazioni) ogni voce ha una miniatura (prima pagina del PDF,
     immagine della pagina o icona generica), il titolo dell'articolo senza «New paper», gli autori e rivista, anno e DOI."""
@@ -547,7 +557,13 @@ def build():
             more = f'<p class="more"><a href="/news/archive/">News archive: {len(archive_news)} items before {ARCHIVE_BEFORE[:4]}</a></p>' if archive_news else ""
             body = f'<section><h1 class="section-title">{label}</h1>{list_items(shown[name])}{more}</section>'
         else:
-            body = f'<section><h1 class="section-title">{label}</h1>{list_items(shown[name] if name == "publications" else data[name], thumbs=(name == "publications"))}</section>'
+            if name == "publications":
+                body = (f'<section><h1 class="section-title">{label}</h1>'
+                        '<p class="muted">Sorted by field-weighted citation impact (FWCI, OpenAlex), highest first; '
+                        'articles without a value come last, newest first.</p>'
+                        f'{list_items(sort_by_fwci(shown[name]), thumbs=True)}</section>')
+            else:
+                body = f'<section><h1 class="section-title">{label}</h1>{list_items(data[name])}</section>'
         write(f"{name}/index.html", wrap(f"{label} | {SITE['name']}", body, path=f"/{name}/"))
     # Pagina LIVE: pagina generica (testo in content/live.md) con una scheda per ogni sottopagina visibile.
     # La dashboard (static/live/app/index.html, scaricata da tools/fetch_live.py) sta in un iframe della stessa
