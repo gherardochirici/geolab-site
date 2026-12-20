@@ -33,6 +33,13 @@ jobs:
         env:
           LIVE_DASHBOARD_URL: ${{ secrets.LIVE_DASHBOARD_URL }}
         run: python -I tools/fetch_live.py
+      - name: Restore the last good citation data
+        if: github.event_name != 'pull_request'
+        uses: actions/cache@v4
+        with:
+          path: .private/citations.json
+          key: citations-${{ github.run_id }}
+          restore-keys: citations-
       - name: Update the citation counts
         if: github.event_name != 'pull_request'
         run: python -I tools/fetch_citations.py
