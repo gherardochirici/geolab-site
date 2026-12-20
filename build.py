@@ -558,10 +558,13 @@ def build():
             body = f'<section><h1 class="section-title">{label}</h1>{list_items(shown[name])}{more}</section>'
         else:
             if name == "publications":
-                body = (f'<section><h1 class="section-title">{label}</h1>'
-                        '<p class="muted">Sorted by field-weighted citation impact (FWCI, OpenAlex), highest first; '
-                        'articles without a value come last, newest first.</p>'
-                        f'{list_items(sort_by_fwci(shown[name]), thumbs=True)}</section>')
+                sorted_items = sort_by_fwci(shown[name])
+                has_fwci = any(isinstance((CITATIONS.get(m.get("doi", "").lower()) or {}).get("fwci"), (int, float))
+                               for m, _ in sorted_items)
+                note = ('<p class="muted">Sorted by field-weighted citation impact (FWCI, OpenAlex), highest first; '
+                        'articles without a value come last, newest first.</p>') if has_fwci else ""
+                body = (f'<section><h1 class="section-title">{label}</h1>{note}'
+                        f'{list_items(sorted_items, thumbs=True)}</section>')
             else:
                 body = f'<section><h1 class="section-title">{label}</h1>{list_items(data[name])}</section>'
         write(f"{name}/index.html", wrap(f"{label} | {SITE['name']}", body, path=f"/{name}/"))

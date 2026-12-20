@@ -11,6 +11,8 @@ import datetime
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -29,6 +31,26 @@ def dois():
     return sorted(found)
 
 
+def get_json(url, attempts=4):
+    """Risposta JSON di OpenAlex con qualche ripetizione (errori momentanei: 429, 5xx, rete); None se non risponde.
+    Il codice dell'errore va nel registro del workflow."""
+    for attempt in range(1, attempts + 1):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "geolab-site-build"})
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.load(resp)
+        except urllib.error.HTTPError as exc:
+            reason = f"HTTP {exc.code}"
+            retry = exc.code == 429 or exc.code >= 500
+        except Exception as exc:
+            reason = type(exc).__name__
+            retry = True
+        print(f"Citations: attempt {attempt} of {attempts} failed ({reason}).")
+        if not retry or attempt == attempts:
+            return None
+        time.sleep(3 * attempt)
+
+
 def main():
     wanted = dois()
     if not wanted:
@@ -38,12 +60,9 @@ def main():
     for i in range(0, len(wanted), 40):
         chunk = wanted[i:i + 40]
         query = urllib.parse.urlencode({"filter": "doi:" + "|".join(chunk), "per-page": 50, "select": "doi,cited_by_count,counts_by_year,citation_normalized_percentile,fwci"})
-        try:
-            req = urllib.request.Request(f"{API}?{query}", headers={"User-Agent": "geolab-site-build"})
-            with urllib.request.urlopen(req, timeout=30) as resp:
-                data = json.load(resp)
-        except Exception as exc:
-            print(f"::warning::Citations: request failed ({type(exc).__name__}), keeping the previous counts.")
+        data = get_json(f"{API}?{query}")
+        if data is None:
+            print("::warning::Citations: OpenAlex request failed, keeping the previous counts.")
             return 0
         for work in data.get("results", []):
             doi = (work.get("doi") or "").replace("https://doi.org/", "").lower()
